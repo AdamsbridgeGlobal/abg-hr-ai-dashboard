@@ -5856,7 +5856,8 @@ const KRA_DEF = {
 function kraPeriods(type) {
   const t = new Date(), out = [], team = (document.getElementById('kra-team') || {}).value || 'ta';
   const dates = team === 'ta' ? TA_CANDIDATES.map(c => c.doj).filter(Boolean).filter(d => d <= t) : [];
-  const first = dates.length ? new Date(Math.min(...dates)) : new Date(Date.UTC(t.getFullYear(), 0, 1));
+  // The HR teams (TA, HRBP, HR ECD) were formed in August 2026, so KRA periods start there for every team.
+  const first = dates.length ? new Date(Math.max(Math.min(...dates), HRBP_START)) : HRBP_START;
   const fy = d => d.getUTCMonth() >= 3 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
   const fyl = y => 'FY ' + y + '-' + String(y + 1).slice(2);
   const end = (y, m) => new Date(Date.UTC(y, m + 1, 0, 23, 59, 59));
@@ -5955,7 +5956,7 @@ function kraRender() {
   const best = rows.find(r => r.scaled !== null);
   document.getElementById('kra-kstrip').innerHTML = kpi('Team average score', avg === null ? '-' : Math.round(avg * 100), pavg === null ? 'on the KRAs measured here, out of 100' : 'previous ' + word + ': ' + Math.round(pavg * 100)) + kpi('People scored', rows.length, 'with activity in ' + p.label) + kpi('Highest score', best ? Math.round(best.scaled * 100) : '-', best ? esc(best.name) : '&nbsp;') + kpi('KRAs measured', K.length, 'worth ' + WTOT + '% of the weight');
   document.getElementById('kra-sc-title').textContent = 'Scorecard — ' + p.label + (p.current ? ' (so far)' : '');
-  document.getElementById('kra-sc-note').innerHTML = 'Highest score first. Each cell is the Actual Achievement for that KRA, as in the KRA sheet. <strong>Weighted</strong> is out of the ' + WTOT + '% these KRAs carry; <strong>Score</strong> scales it to 100 so people can be compared, and is given only when KRAs worth at least 30% of the weight could be measured. Hover over a KRA heading for how it is measured.' + (p.current ? ' This ' + word + ' is not over yet.' : '') + (team === 'ta' ? ' Unfilled and open requirements come from today\'s Open Requirements sheet, so they are as of today for past periods.' : ' Attrition KRAs are for the year to date at the end of the period. HRBP names come from today\'s employee report; a leaver with no HRBP name is counted under the HRBP who looks after their reporting manager\'s team today (or, failing that, the same BU Head, department and location).');
+  document.getElementById('kra-sc-note').innerHTML = 'Highest score first. Each cell is the Actual Achievement for that KRA, as in the KRA sheet. <strong>Weighted</strong> is out of the ' + WTOT + '% these KRAs carry; <strong>Score</strong> scales it to 100 so people can be compared, and is given only when KRAs worth at least 30% of the weight could be measured. Hover over a KRA heading for how it is measured.' + (p.current ? ' This ' + word + ' is not over yet.' : '') + (team === 'ta' ? ' Unfilled and open requirements come from today\'s Open Requirements sheet, so they are as of today for past periods.' : ' Attrition KRAs count from 1 Aug 2026, when the HRBP team was formed, to the end of the period (from April 2027 they follow the financial year). HRBP names come from today\'s employee report; a leaver with no HRBP name is counted under the HRBP who looks after their reporting manager\'s team today (or, failing that, the same BU Head, department and location).');
   document.getElementById('kra-sc-table').innerHTML = rows.length ? '<thead><tr><th>Person</th>' + K.map(k => '<th title="' + esc(k.how + '. Target ' + k.target + ', weight ' + Math.round(k.w * 100) + '%') + '" style="cursor:help">' + esc(k.name.split(' /')[0].replace(' & Channel Effectiveness', '').replace(' Ratio', '')) + ' <span style="font-weight:400">(' + Math.round(k.w * 100) + '%)</span></th>').join('') + '<th>Weighted (of ' + WTOT + '%)</th><th>Score</th><th>Previous ' + word + '</th></tr></thead><tbody>' +
     rows.map(r => { const q = pm[r.name], d = q && q.scaled !== null && r.scaled !== null ? Math.round(r.scaled * 100) - Math.round(q.scaled * 100) : null;
       return '<tr><td><a style="cursor:pointer;color:#0D3133;font-weight:700;text-decoration:underline" onclick="kraPick(\'' + esc(r.name).replace(/'/g, "\\'") + '\')">' + esc(r.name) + '</a></td>' + K.map(k => '<td title="' + esc(r.n[k.id]) + '"><strong>' + pc(r.v[k.id]) + '</strong><div style="font-size:.68rem;color:#888;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis">' + esc(r.n[k.id].split(';')[0]) + '</div></td>').join('') +
@@ -6283,12 +6284,21 @@ function kraPulseHrbp(p) {
   return { map, label: pulseQLabel(lastQ) };
 }
 // Attrition for one population up to the end of a period, in the format OHC, CHC, AHC, exits, monthly, YTD, annualised.
+// The HRBP team was formed in August 2026, so HRBP attrition is counted from 1 Aug 2026. From April 2027 it
+// follows the financial year (April to March), the same as the KRA year.
+const HRBP_START = new Date(Date.UTC(2026, 7, 1));
+function hrbpWindowStart(end) { const fy = new Date(Date.UTC(end.getUTCMonth() >= 3 ? end.getUTCFullYear() : end.getUTCFullYear() - 1, 3, 1)); return fy > HRBP_START ? fy : HRBP_START; }
 function hrbpAttrition(pop, p) {
-  const now = new Date(), end = p.e < now ? p.e : now, ys = new Date(Date.UTC(end.getUTCFullYear(), 0, 1));
-  const series = computeAttritionSeries(pop).filter(r => r.year === end.getUTCFullYear());
+  const now = new Date(), end = p.e < now ? p.e : now, ys = hrbpWindowStart(end);
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const upto = series.filter(r => MON.indexOf(r.month.slice(0, 3)) <= end.getUTCMonth());
-  return { series: upto, row: upto[upto.length - 1] || null, ys, end };
+  const key = r => r.year * 12 + MON.indexOf(r.month.slice(0, 3)), k0 = ys.getUTCFullYear() * 12 + ys.getUTCMonth(), k1 = end.getUTCFullYear() * 12 + end.getUTCMonth();
+  let n = 0, ex = 0, vx = 0, hc = 0;
+  const upto = computeAttritionSeries(pop).filter(r => key(r) >= k0 && key(r) <= k1).map(r => {
+    n++; ex += r.exits; vx += r.vol; hc += r.avg_hc; const avg = Math.round(hc / n * 10) / 10;
+    const yp = avg > 0 ? Math.round(ex / avg * 10000) / 100 : 0, yv = avg > 0 ? Math.round(vx / avg * 10000) / 100 : 0;
+    return Object.assign({}, r, { ytd_exits: ex, ytd_vol_exits: vx, ytd_avg_hc: avg, ytd_pct: yp, ytd_vol_pct: yv, ann_pct: Math.round(yp * 12 / n * 100) / 100, vol_ann_pct: Math.round(yv * 12 / n * 100) / 100 });
+  });
+  return { series: upto, row: upto[upto.length - 1] || null, ys, end, since: MON[ys.getUTCMonth()] + ' ' + ys.getUTCFullYear() };
 }
 function hrbpCompute(p) {
   const people = spocPeople('hrbp'), pulse = kraPulseHrbp(p), day = 864e5;
@@ -6296,11 +6306,11 @@ function hrbpCompute(p) {
   const lim = (v, t) => v === null ? null : v <= t ? 1 : t / v;
   return Object.keys(people).sort().map(name => {
     const pop = people[name], A = hrbpAttrition(pop, p), row = A.row, v = {}, n = {};
-    v.att = row ? lim(row.vol_ann_pct / 100, 0.20) : null; n.att = row ? row.ytd_vol_exits + ' voluntary exits this year on average headcount ' + Math.round(row.ytd_avg_hc) + ' = ' + row.vol_ann_pct.toFixed(1) + '% annualised' : 'No headcount';
-    const joiners = pop.filter(e => e.doj && e.doj >= A.ys && e.doj <= A.end).length, early = pop.filter(e => e.exitDate && e.exitDate >= A.ys && e.exitDate <= A.end && e.doj && (e.exitDate - e.doj) / day < 90).length;
-    const er = joiners ? early / joiners : null; v.early = lim(er, 0.04); n.early = early + ' of ' + joiners + ' joiners this year left within 90 days' + (er !== null ? ' = ' + (er * 100).toFixed(1) + '%' : '');
+    v.att = row ? lim(row.vol_ann_pct / 100, 0.20) : null; n.att = row ? row.ytd_vol_exits + ' voluntary exits since ' + A.since + ' on average headcount ' + Math.round(row.ytd_avg_hc) + ' = ' + row.vol_ann_pct.toFixed(1) + '% annualised' : 'No headcount';
+    const joiners = pop.filter(e => e.doj && e.doj >= A.ys && e.doj <= A.end).length, early = pop.filter(e => e.exitDate && e.exitDate >= A.ys && e.exitDate <= A.end && e.doj && e.doj >= A.ys && (e.exitDate - e.doj) / day < 90).length;
+    const er = joiners ? early / joiners : null; v.early = lim(er, 0.04); n.early = early + ' of ' + joiners + ' joiners since ' + A.since + ' left within 90 days' + (er !== null ? ' = ' + (er * 100).toFixed(1) + '%' : '');
     const crit = pop.filter(e => e.perf2026 >= 4 && e.doj && e.doj <= A.end && (!e.exitDate || e.exitDate >= A.ys)), reg = crit.filter(e => e.exitDate && e.exitDate >= A.ys && e.exitDate <= A.end && /^voluntary$/i.test(e.resignType)).length;
-    const rr = crit.length ? reg / crit.length : null; v.reg = lim(rr, 0.05); n.reg = crit.length ? reg + ' of ' + crit.length + ' employees rated 4 or 5 (July 2026) left voluntarily = ' + (rr * 100).toFixed(1) + '%' : 'No one rated 4 or 5';
+    const rr = crit.length ? reg / crit.length : null; v.reg = lim(rr, 0.05); n.reg = crit.length ? reg + ' of ' + crit.length + ' employees rated 4 or 5 (July 2026) left voluntarily since ' + A.since + ' = ' + (rr * 100).toFixed(1) + '%' : 'No one rated 4 or 5';
     const mine = pop.filter(e => isCurrentlyActiveStatus(e.status)).length; v.cov = covPct; n.cov = '1 HRBP : ' + mine + ' employees · ' + (covPct === null ? '-' : Math.round(covPct * 100) + '%') + ' of all employees have an HRBP';
     const sc = pulse && pulse.map[name]; if (sc && sc.length) { const a = sc.reduce((x, y) => x + y, 0) / sc.length; v.stk = Math.min(1, a / 3); n.stk = a.toFixed(1) + ' of 5 from ' + sc.length + ' leaders (' + pulse.label + ')'; } else { v.stk = null; n.stk = pulse ? 'No leader ratings for these departments' : 'Loading the HR Pulse Survey…'; }
     let ws = 0, wa = 0; KRA_DEF.hrbp.forEach(k => { if (v[k.id] !== null && v[k.id] !== undefined) { ws += k.w * v[k.id]; wa += k.w; } });
@@ -6317,14 +6327,14 @@ function ecdReminderHTML() {
 }
 function hrbpAnalysisHTML(r) {
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'), A = r.A, f = v => (v || 0).toFixed(2) + '%';
-  let h = '<div style="margin-top:16px"><div class="ctitle" style="font-size:.8rem">Attrition, ' + A.end.getUTCFullYear() + ' to date — employees with ' + esc(r.name) + ' as HRBP</div>';
-  h += '<div class="scrollbox"><table class="dt"><thead><tr><th>Month</th><th>Opening HC</th><th>Closing HC</th><th>Average HC</th><th>Joiners</th><th>Voluntary exits</th><th>Involuntary exits</th><th>Monthly (voluntary)</th><th>YTD (voluntary)</th><th>Annualised (voluntary)</th></tr></thead><tbody>' +
+  let h = '<div style="margin-top:16px"><div class="ctitle" style="font-size:.8rem">Attrition since ' + A.since + ' — employees with ' + esc(r.name) + ' as HRBP</div>';
+  h += '<div class="scrollbox"><table class="dt"><thead><tr><th>Month</th><th>Opening HC</th><th>Closing HC</th><th>Average HC</th><th>Joiners</th><th>Voluntary exits</th><th>Involuntary exits</th><th>Monthly (voluntary)</th><th>Since ' + A.since + ' (voluntary)</th><th>Annualised (voluntary)</th></tr></thead><tbody>' +
     A.series.map(x => '<tr><td><strong>' + x.month + '</strong></td><td>' + x.ohc + '</td><td>' + x.chc + '</td><td>' + x.avg_hc + '</td><td>' + x.joins + '</td><td>' + x.vol + '</td><td>' + x.invol + '</td><td>' + f(x.vol_monthly_pct) + '</td><td>' + f(x.ytd_vol_pct) + '</td><td><strong>' + f(x.vol_ann_pct) + '</strong></td></tr>').join('') + '</tbody></table></div>';
   const R = computeTopExitReasons(r.pop, A.ys, A.end, 6).reasons, exits = r.pop.filter(e => e.exitDate && e.exitDate >= A.ys && e.exitDate <= A.end);
   const byD = {}; exits.forEach(e => { const d = e.dept || 'Other'; byD[d] = byD[d] || { v: 0, i: 0, e: 0 }; if (/^voluntary$/i.test(e.resignType)) byD[d].v++; else if (/^involuntary$/i.test(e.resignType)) byD[d].i++; if (e.doj && (e.exitDate - e.doj) / 864e5 < 90) byD[d].e++; });
   const reg = r.pop.filter(e => e.perf2026 >= 4 && e.exitDate && e.exitDate >= A.ys && e.exitDate <= A.end && /^voluntary$/i.test(e.resignType));
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px"><div><div style="font-size:.78rem;font-weight:700;color:#0D3133;margin-bottom:6px">Reasons for leaving this year</div>' + (R.length ? '<table class="dt"><thead><tr><th>Reason</th><th>Exits</th></tr></thead><tbody>' + R.map(x => '<tr><td>' + esc(x.reason) + '</td><td>' + x.count + '</td></tr>').join('') + '</tbody></table>' : '<div style="color:#888;font-size:.8rem">No exits this year.</div>') + '</div>' +
-    '<div><div style="font-size:.78rem;font-weight:700;color:#0D3133;margin-bottom:6px">Exits by department this year</div>' + (Object.keys(byD).length ? '<table class="dt"><thead><tr><th>Department</th><th>Voluntary</th><th>Involuntary</th><th>Within 90 days</th></tr></thead><tbody>' + Object.entries(byD).sort((a, b) => b[1].v - a[1].v).map(([d, x]) => '<tr><td>' + esc(d) + '</td><td>' + x.v + '</td><td>' + x.i + '</td><td>' + x.e + '</td></tr>').join('') + '</tbody></table>' : '<div style="color:#888;font-size:.8rem">No exits this year.</div>') + '</div></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px"><div><div style="font-size:.78rem;font-weight:700;color:#0D3133;margin-bottom:6px">Reasons for leaving since ' + A.since + '</div>' + (R.length ? '<table class="dt"><thead><tr><th>Reason</th><th>Exits</th></tr></thead><tbody>' + R.map(x => '<tr><td>' + esc(x.reason) + '</td><td>' + x.count + '</td></tr>').join('') + '</tbody></table>' : '<div style="color:#888;font-size:.8rem">No exits this year.</div>') + '</div>' +
+    '<div><div style="font-size:.78rem;font-weight:700;color:#0D3133;margin-bottom:6px">Exits by department since ' + A.since + '</div>' + (Object.keys(byD).length ? '<table class="dt"><thead><tr><th>Department</th><th>Voluntary</th><th>Involuntary</th><th>Within 90 days</th></tr></thead><tbody>' + Object.entries(byD).sort((a, b) => b[1].v - a[1].v).map(([d, x]) => '<tr><td>' + esc(d) + '</td><td>' + x.v + '</td><td>' + x.i + '</td><td>' + x.e + '</td></tr>').join('') + '</tbody></table>' : '<div style="color:#888;font-size:.8rem">No exits this year.</div>') + '</div></div>';
   if (reg.length) h += '<div style="margin-top:12px"><div style="font-size:.78rem;font-weight:700;color:#0D3133;margin-bottom:6px">Employees rated 4 or 5 who left voluntarily (' + reg.length + ')</div><table class="dt"><thead><tr><th>Name</th><th>Department</th><th>Designation</th><th>Exit date</th><th>Reason</th></tr></thead><tbody>' + reg.map(e => '<tr><td>' + esc(e.name) + '</td><td>' + esc(e.dept) + '</td><td>' + esc(e.desig) + '</td><td>' + e.exitDate.toISOString().slice(0, 10) + '</td><td>' + esc(normalizeExitReason(e.resignReason)) + '</td></tr>').join('') + '</tbody></table></div>';
   return h + '</div>';
 }
@@ -6334,7 +6344,7 @@ function hrbpAnalysisHTML(r) {
 let HRE_FILE = '';
 function hreMonths() {
   const t = new Date(), out = [];
-  for (let i = 0; i < 12; i++) { const y = t.getFullYear(), m = t.getMonth() - i, s = new Date(Date.UTC(y, m, 1)), e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0, 23, 59, 59));
+  for (let i = 0; i < 24; i++) { const y = t.getFullYear(), m = t.getMonth() - i, s = new Date(Date.UTC(y, m, 1)); if (s < HRBP_START) break; const e = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0, 23, 59, 59));
     out.push({ s, e, label: KRA_MON[s.getUTCMonth()] + ' ' + s.getUTCFullYear(), current: i === 0 }); }
   return out;
 }
@@ -6342,7 +6352,7 @@ function repRenderHre() {
   const host = document.getElementById('rep-hre-preview'); if (!host) return;
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const team = document.getElementById('rep-hre-team').value, type = document.getElementById('rep-hre-type').value, psel = document.getElementById('rep-hre-per');
-  const per = type === 'm' ? hreMonths() : tawWeeks(13);
+  const per = type === 'm' ? hreMonths() : tawWeeks(60).filter(w => w.e >= HRBP_START);
   if (!psel.options.length) { per.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = type === 'm' ? p.label + (p.current ? ' (so far)' : i === 1 ? ' (last month)' : '') : tawLabel(p) + (p.current ? ' (this week so far)' : i === 1 ? ' (last week)' : ''); psel.appendChild(o); }); psel.value = '1'; }
   const p = per[parseInt(psel.value || '0')], plabel = type === 'm' ? p.label : 'week ' + tawLabel(p);
   const wrap = inner => '<div style="background:#fff;padding:18px 20px;border:1px solid #E9EBEA;border-radius:8px;max-width:720px;margin:0 auto">' + inner + '<div style="font-size:.66rem;color:#aaa;margin-top:16px;border-top:1px solid #E9EBEA;padding-top:8px">Adamsbridge HR Leadership Dashboard - confidential, for internal leadership use only. Counted from the Employee report (HRBP SPOC and HR ECD SPOC columns)' + (team === 'hrbp' && type === 'm' ? ' and the HR Pulse Survey' : '') + '. Interns are not counted.</div></div>';
@@ -6363,11 +6373,11 @@ function repRenderHre() {
     const kp = repKpis([['HRBPs', names.length, 'named in the HRBP SPOC column'], ['Employees with an HRBP', active.length ? Math.round(cov / active.length * 100) + '%' : '-', cov + ' of ' + active.length + ' active'], ['Employees per HRBP', names.length ? Math.round(active.length / names.length) : '-', 'active employees ÷ HRBPs'], ['Average KRA score', avg, 'out of 100, on the KRAs measured']]);
     const card = repSec('KRA scorecard') + repTable(['HRBP', 'Employees'].concat(K.map(k => k.name.replace(' & Business Governance', '') + ' (' + Math.round(k.w * 100) + '%)')).concat(['Score']),
       rows.map(r => ['<strong>' + esc(r.name) + '</strong>', r.mine].concat(K.map(k => pct(r.v[k.id]))).concat(['<strong>' + (r.scaled === null ? '-' : Math.round(r.scaled * 100)) + '</strong>'])));
-    const att = repSec('Attrition by HRBP, ' + p.label) + repTable(['HRBP', 'Opening HC', 'Closing HC', 'Average HC', 'Joiners', 'Voluntary exits', 'Involuntary exits', 'Monthly', 'YTD', 'Annualised'],
+    const att = repSec('Attrition by HRBP, ' + p.label) + repTable(['HRBP', 'Opening HC', 'Closing HC', 'Average HC', 'Joiners', 'Voluntary exits', 'Involuntary exits', 'Monthly', 'Since ' + (rows[0] ? rows[0].A.since : ''), 'Annualised'],
       rows.map(r => r.A.row).map((x, i) => { const r = rows[i]; return x ? ['<strong>' + esc(r.name) + '</strong>', x.ohc, x.chc, x.avg_hc, x.joins, x.vol, x.invol, (x.vol_monthly_pct || 0).toFixed(2) + '%', (x.ytd_vol_pct || 0).toFixed(2) + '%', (x.vol_ann_pct || 0).toFixed(1) + '%'] : ['<strong>' + esc(r.name) + '</strong>', '-', '-', '-', '-', '-', '-', '-', '-', '-']; })
         .sort((a, b) => parseFloat(b[9]) - parseFloat(a[9]) || 0));
     const reasons = []; try { const all = [...new Set(names.flatMap(n => people[n]))], tr = computeTopExitReasons(all, p.s, p.e, 6); if (tr.reasons.length) reasons.push(repSec('Reasons for leaving, ' + p.label) + repTable(['Reason', 'Exits'], tr.reasons.map(x => [esc(x.reason), x.count]), ['80%', '20%'])); } catch (e) {}
-    const notes = '<div style="font-size:.7rem;color:#666;line-height:1.5">Monthly and YTD are voluntary exits ÷ average headcount; annualised = YTD × 12 ÷ months so far. An employee shared by two HRBPs is counted under both. A leaver with no HRBP name is counted under the HRBP who looks after their reporting manager\'s team today (or, failing that, the same BU Head, department and location). KRA targets: attrition ≤20% annualised, early attrition ≤4%, regrettable attrition ≤5%, 100% coverage, stakeholder rating ≥3 of 5.</div>';
+    const notes = '<div style="font-size:.7rem;color:#666;line-height:1.5">Monthly and since-' + (rows[0] ? rows[0].A.since : '') + ' figures are voluntary exits ÷ average headcount; annualised = since-' + (rows[0] ? rows[0].A.since : '') + ' figure × 12 ÷ months counted. The HR teams were formed in August 2026, so exits before 1 Aug 2026 are not counted; from April 2027 the count follows the financial year. An employee shared by two HRBPs is counted under both. A leaver with no HRBP name is counted under the HRBP who looks after their reporting manager\'s team today (or, failing that, the same BU Head, department and location). KRA targets: attrition ≤20% annualised, early attrition ≤4%, regrettable attrition ≤5%, 100% coverage, stakeholder rating ≥3 of 5.</div>';
     host.innerHTML = wrap(repHeader(title, 'All HRBPs') + kp + card + att + reasons.join('') + notes);
     return;
   }
