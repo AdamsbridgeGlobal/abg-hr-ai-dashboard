@@ -2237,14 +2237,25 @@ async function loadData() {
     const wsRes = await fetch(wsUrl, { headers: { Authorization: 'Bearer ' + token } });
     if (!wsRes.ok) throw new Error(`Could not open workbook. HTTP ${wsRes.status}. Check file sharing / permissions.`);
     const wsData = await wsRes.json();
-    const sheetName = wsData.value[0].name;
-
-    const rangeUrl = `https://graph.microsoft.com/v1.0/users/${OWNER_UPN}/drive/items/${FILE_ID}/workbook/worksheets('${encodeURIComponent(sheetName)}')/usedRange?$select=values`;
-    const rangeRes = await fetch(rangeUrl, { headers: { Authorization: 'Bearer ' + token } });
-    if (!rangeRes.ok) throw new Error(`Could not read sheet data. HTTP ${rangeRes.status}.`);
-    const rangeData = await rangeRes.json();
-    const rows = rangeData.values || [];
-    if (rows.length < 5) throw new Error('Sheet has too few rows — expected a title row, filter row, header row, then data.');
+    // Find the employee sheet and its header row instead of assuming "first sheet, row 3":
+    // a new sheet in front, an extra or deleted title row, or a cleared top row (Excel's
+    // used range then starts lower) would otherwise break the whole load.
+    const HDR_MARKS = ['code', 'name', 'department', 'designation', 'employee status', 'date of joining', 'dateofjoining', 'branch', 'reporting manager', 'reportingmanager'];
+    const hdrScore = row => (row || []).reduce((a, c) => a + (HDR_MARKS.includes(String(c == null ? '' : c).trim().toLowerCase()) ? 1 : 0), 0);
+    const sheetsInOrder = wsData.value.map(x => x.name).filter(n => String(n || '').trim().toLowerCase() !== 'hiring');
+    let rows = [], hdrIdx = -1, sheetName = '', lastErr = '';
+    for (const nm of sheetsInOrder) {
+      const rangeUrl = `https://graph.microsoft.com/v1.0/users/${OWNER_UPN}/drive/items/${FILE_ID}/workbook/worksheets('${encodeURIComponent(nm)}')/usedRange?$select=values`;
+      const rangeRes = await fetch(rangeUrl, { headers: { Authorization: 'Bearer ' + token } });
+      if (!rangeRes.ok) { lastErr = `HTTP ${rangeRes.status}`; continue; }
+      const vals = (await rangeRes.json()).values || [];
+      let best = -1, bestScore = 0;
+      vals.slice(0, 20).forEach((r, i) => { const sc = hdrScore(r); if (sc > bestScore) { bestScore = sc; best = i; } });
+      if (bestScore >= 4) { rows = vals; hdrIdx = best; sheetName = nm; break; }
+    }
+    if (hdrIdx < 0) throw new Error('Could not find the employee header row (Code, Name, Department, Employee Status…) in any sheet of the Employee report' + (lastErr ? ' (last read: ' + lastErr + ')' : '') + '. Check that the file still has those column headings.');
+    console.log('Employee report: sheet "' + sheetName + '", headers on row ' + (hdrIdx + 1) + ' of the used range.');
+    if (rows.length < hdrIdx + 2) throw new Error('The Employee report has headers but no employee rows.');
 
     // Hiring sheet — found by name, not position, and treated as optional. If it's
     // missing or fails to load, the rest of the dashboard still works; hiring-demand
@@ -2271,8 +2282,8 @@ async function loadData() {
     setStep('ls-fetch','done'); setStep('ls-compute','active');
 
     // Row 1 = title, Row 2 = filter description, Row 3 = real headers, Row 4+ = data
-    const headers = rows[2];
-    const dataRows = rows.slice(3);
+    const headers = rows[hdrIdx];
+    const dataRows = rows.slice(hdrIdx + 1);
 
     const I = {
       code: findCol(headers, ['Code','Emp Id','Emp ID']),
@@ -2318,7 +2329,7 @@ async function loadData() {
     };
     const missing = Object.entries(I).filter(([k,v]) => k !== 'project' && k !== 'buHead' && k !== 'roleType' && k !== 'hrbp' && k !== 'ecd' && v === -1).map(([k]) => k);
     if (missing.length > 3) {
-      throw new Error('Could not find expected columns: ' + missing.join(', ') + '. The sheet structure may have changed — check row 3 headers.');
+      throw new Error('Could not find expected columns: ' + missing.join(', ') + '. Check the column headings in the Employee report (sheet "' + sheetName + '", row ' + (hdrIdx + 1) + ' of the filled area).');
     }
 
     const g = (row, idx) => idx >= 0 && idx < row.length ? row[idx] : null;
