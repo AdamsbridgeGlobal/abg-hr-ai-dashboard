@@ -781,7 +781,7 @@
     <table style="width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:6px">
       <tr><td style="padding:6px 10px 6px 0;font-weight:600;vertical-align:top;border-top:1px solid #E9EBEA">Real Avg Time to Fill</td><td style="padding:6px 0;border-top:1px solid #E9EBEA">A genuine measurement, not an estimate: real days from a specific requisition's real Req received date to a specific candidate's real DOJ, for every candidate in the Final Select Candidates Sheet whose Candidate Status is "Joined." Different from the source-to-DOJ figure shown elsewhere on this dashboard, which is a proxy based on when sourcing began, used only because Base Sheet itself has no reliable requisition-linked date at all.</td></tr>
       <tr><td style="padding:6px 10px 6px 0;font-weight:600;vertical-align:top;border-top:1px solid #E9EBEA">When hiring is called out</td><td style="padding:6px 0;border-top:1px solid #E9EBEA">Called out only when there is no traction: open positions in a department where no candidate has cleared L1 (with how many are at L1), requisitions with no candidate pipeline at all, offers accepted more than 60 days ago without joining (notice periods of 60 to 90 days are normal), and hiring pace below 20% over 6 months. Good hiring pace is not called out.</td></tr>
-      <tr><td style="padding:6px 10px 6px 0;font-weight:600;vertical-align:top;border-top:1px solid #E9EBEA">Active pipeline per requisition</td><td style="padding:6px 0;border-top:1px solid #E9EBEA">Red at zero real candidates in active pipeline for that role, amber under 3, green at 3 or more.</td></tr>
+      <tr><td style="padding:6px 10px 6px 0;font-weight:600;vertical-align:top;border-top:1px solid #E9EBEA">Active pipeline per requisition</td><td style="padding:6px 0;border-top:1px solid #E9EBEA">Active pipeline = candidates shortlisted, in interviews, selected or offered for that requisition (same department, matching skill set, sourced on or after the date it was raised). Red at zero, amber under 3, green at 3 or more.</td></tr>
       <tr><td style="padding:6px 10px 6px 0;font-weight:600;vertical-align:top;border-top:1px solid #E9EBEA">Open positions vs. real demand (Org Health Check)</td><td style="padding:6px 0;border-top:1px solid #E9EBEA">Green if nothing is open (fully staffed against target), red if open positions exceed 60% of total real demand (Target), amber in between.</td></tr>
     </table>
 
@@ -1594,8 +1594,10 @@
 
     <div class="card">
       <div class="ctitle">Pipeline against each open requirement</div>
-      <div class="note" style="margin:0 0 10px">Only requisitions with open positions are listed. Active candidates are counted by department name (the Department on Open Requirements against the Department on the Base Sheet), sorted worst-first; a zero in red means no live candidate in that department. Not a per-requisition exact link, since the tracker has no requisition ID.</div>
-      <table class="dt" id="ta-dp-pipeline-table"></table>
+      <div class="note" style="margin:0 0 10px">One row per requisition with open positions, highest priority first, then oldest raised first. A candidate is counted against a requisition in the same department when they were sourced on or after the date it was raised and their skill set matches it (allowing for typos and short forms). If the skill set is just the department name and the department has one open requisition, it goes there; if it fits several equally, it is listed below the table instead of being split. <strong>Active pipeline</strong> = shortlisted + in interviews + selected / offered. Candidates still in screening, on hold, or already accepted are shown in their own columns and are not part of it. The Raised in filter above picks requisitions by the date they were raised.</div>
+      <div class="kstrip" id="ta-dp-pipe-kstrip" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px"></div>
+      <div class="scrollbox"><table class="dt" id="ta-dp-pipeline-table"></table></div>
+      <div class="note" id="ta-dp-pipe-unmatched" style="margin:8px 0 0"></div>
     </div>
   </div>
 
@@ -4534,11 +4536,9 @@ function computeHiringByDepartment(candidates, openReqs) {
 // claiming an exact per-requisition link. Flags open requisitions in a
 // department where Base Sheet shows zero currently-active candidates at all.
 function computeCriticalReqsNoPipeline(openReqs, candidates) {
-  const activeDeptsWithCandidates = new Set(
-    candidates.filter(c => !/reject|drop|no show|noshow|joined|offer decline|offer renege/i.test((c.finalStatus||'')+' '+(c.candidateStatus||'')))
-      .map(c => c.department)
-  );
-  return openReqs.filter(r => r.openPosition > 0 && !activeDeptsWithCandidates.has(r.department));
+  const rows = computePipelineByRequirement(openReqs, candidates, true);
+  const inShared = new Set(); (rows.shared || []).filter(g => g.pipelineCount > 0).forEach(g => g.reqs.forEach(r => inShared.add(r.department + '|' + r.skillSet + '|' + taDay(r.reqDate))));
+  return rows.filter(r => r.pipelineCount === 0 && !inShared.has(r.department + '|' + r.skillSet + '|' + taDay(r.reqDate)));
 }
 
 // Interview traction — fact only. A candidate is "at L1" when they are still in the
@@ -4594,7 +4594,7 @@ function computeTARiskPanel(candidates, openReqs, ageing, byDept, criticalReqs) 
 
   if (criticalReqs.length > 0) {
     const totalCriticalPositions = criticalReqs.reduce((s,r)=>s+r.openPosition, 0);
-    risks.push({ severity: 'r', text: `${criticalReqs.length} open requisition${criticalReqs.length===1?'':'s'} (${totalCriticalPositions} position${totalCriticalPositions===1?'':'s'}) — no active Base Sheet pipeline (by department) — currently in progress at all.` });
+    risks.push({ severity: 'r', text: `${criticalReqs.length} open requisition${criticalReqs.length===1?'':'s'} (${totalCriticalPositions} position${totalCriticalPositions===1?'':'s'}) have no candidate shortlisted or further along (matched on department, skill set and date raised).` });
   }
 
   return risks.sort((a,b) => (a.severity==='r'?0:1) - (b.severity==='r'?0:1)).slice(0,6);
@@ -4723,16 +4723,71 @@ function taReqSubtitle(r) {
   if (r.skillSet) parts.push(r.skillSet);
   return parts.length ? '<div style="font-size:.72rem;color:#73847B;font-weight:400;margin-top:2px">' + esc(parts.join(' · ')) + '</div>' : '';
 }
-function computePipelineByRequirement(openReqs, candidates) {
-  const recruiterFilter = (document.getElementById('ta-dp-recruiter-select')||{}).value || '';
-  const activeCandidates = candidates.filter(c =>
-    !/reject|drop|no show|noshow|joined|offer decline|offer renege/i.test((c.finalStatus||'')+' '+(c.candidateStatus||'')) &&
-    (!recruiterFilter || c.recruiterName === recruiterFilter)
-  );
-  return openReqs.filter(r => r.openPosition > 0).map(r => {
-    const pipelineCount = activeCandidates.filter(c => c.department === r.department).length;
-    return { ...r, pipelineCount };
-  }).sort((a,b) => a.pipelineCount - b.pipelineCount);
+// Where a candidate is right now. Live stages, furthest first:
+//   offered  - LOI offered / pending (offer out, not yet accepted)
+//   selected - final select or L2 select, offer not yet made
+//   interview- has an L1 or L2 result or is at L1/L2
+//   short    - screening shortlisted
+//   screen   - sourced, screening not done
+// and the stages that are NOT pipeline: accepted (awaiting joining), hold, closed, out.
+const TA_STAGE_ORDER = ['screen', 'short', 'interview', 'selected', 'offered'];
+function taStage(c) {
+  const fin = String(c.finalStatus || ''), cand = String(c.candidateStatus || ''), all = fin + ' ' + cand;
+  if (/reject|drop|no show|noshow|joined|offer decline|offer renege/i.test(all)) return 'out';
+  if (/loi accept|document pending/i.test(cand)) return 'accepted';
+  if (/position closed/i.test(all)) return 'closed';
+  if (/loi offer|loi pending|offered/i.test(cand)) return 'offered';
+  if (/hold/i.test(fin) || (!fin.trim() && /hold/i.test((c.l2Status || '') + ' ' + (c.l1Status || '') + ' ' + (c.screeningStatus || '')))) return 'hold';
+  if (/final select/i.test(all) || /select/i.test(c.l2Status || '')) return 'selected';
+  if (/^l[12]\b|l1 |l2 /i.test(fin) || String(c.l1Status || '').trim() || String(c.l2Status || '').trim() || c.l1Date) return 'interview';
+  if (/shortlist/i.test(c.screeningStatus || '')) return 'short';
+  return 'screen';
+}
+const taNorm = v => String(v || '').toLowerCase().replace(/\bsr\b\.?/g, 'senior').replace(/\bjr\b\.?/g, 'junior').replace(/[^a-z0-9]/g, '');
+const taDay = d => d instanceof Date && !isNaN(d) ? d.toISOString().slice(0, 10) : '';
+function taSkillScore(cand, req, dept) {
+  // 3 = same skill set, 2 = close (typo, short form, one inside the other), 1 = generic (blank or just the department), 0 = different
+  const c = taNorm(cand), r = taNorm(req), d = taNorm(dept);
+  if (!c || c === d || d.startsWith(c) || c.startsWith(d)) return 1;
+  if (!r) return 1;
+  if (c === r) return 3;
+  const ac = w => String(w || '').split(/[^A-Za-z0-9]+/).filter(Boolean).map(x => x[0]).join('').toLowerCase();
+  if ((c.length >= 4 && r.includes(c)) || (r.length >= 4 && c.includes(r)) || ac(cand) === r || ac(req) === c) return 2;
+  const lev = (x, y) => { const m = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) m[0][j] = j;
+    for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return m[x.length][y.length]; };
+  return 1 - lev(c, r) / Math.max(c.length, r.length) >= 0.8 ? 2 : 0;
+}
+// Links each live candidate to an open requisition in the same department, sourced on or after the date it was raised:
+// the requisition whose skill set matches best; if the candidate's skill set is generic and the department has one
+// such requisition, that one. When more than one requisition fits equally, the candidate is listed as shared, not guessed.
+function computePipelineByRequirement(openReqs, candidates, allRecruiters) {
+  const recruiterFilter = allRecruiters ? '' : ((document.getElementById('ta-dp-recruiter-select')||{}).value || '');
+  const open = (openReqs || []).filter(r => r.openPosition > 0);
+  const allOpen = (TA_OPEN_REQS || []).filter(r => r.openPosition > 0);
+  const blank = () => ({ screen: 0, short: 0, interview: 0, selected: 0, offered: 0, hold: 0 });
+  const rows = open.map(r => ({ ...r, st: blank(), pipelineCount: 0, daysOpen: r.reqDate instanceof Date ? Math.max(0, Math.floor((Date.now() - r.reqDate) / 864e5)) : null }));
+  const byReq = new Map(open.map((r, i) => [r, rows[i]]));
+  const shared = new Map(); let unmatched = 0, noDept = 0;
+  const openDepts = new Set(open.map(r => r.department));
+  (candidates || []).filter(c => !recruiterFilter || c.recruiterName === recruiterFilter).forEach(c => {
+    const st = taStage(c); if (!(st in blank())) return;
+    if (!c.department || /not recorded/i.test(c.department)) { noDept++; return; }
+    const cands = allOpen.filter(r => r.department === c.department
+      && (!(c.posReqDate instanceof Date) || taDay(c.posReqDate) === taDay(r.reqDate))
+      && (!(r.reqDate instanceof Date) || !(c.sourcedDate instanceof Date) || c.sourcedDate >= r.reqDate))
+      .map(r => ({ r, sc: taSkillScore(c.skillSet, r.skillSet, r.department) })).filter(x => x.sc > 0);
+    if (!cands.length) { if (openDepts.has(c.department)) unmatched++; return; }
+    const best = Math.max(...cands.map(x => x.sc)), fits = cands.filter(x => x.sc === best).map(x => x.r);
+    if (fits.length === 1) { const row = byReq.get(fits[0]); if (row) row.st[st]++; return; }
+    if (!fits.some(r => byReq.has(r))) return;
+    const key = c.department;
+    if (!shared.has(key)) shared.set(key, { reqs: [], department: c.department, st: blank() });
+    const g = shared.get(key); fits.forEach(r => { if (!g.reqs.includes(r)) g.reqs.push(r); }); g.st[st]++;
+  });
+  rows.forEach(r => { r.pipelineCount = r.st.short + r.st.interview + r.st.selected + r.st.offered; });
+  rows.unmatched = unmatched; rows.noDept = noDept;
+  rows.shared = [...shared.values()].map(g => ({ ...g, pipelineCount: g.st.short + g.st.interview + g.st.selected + g.st.offered }));
+  return rows;
 }
 
 function computeMonthlyOpsReport(dept, year, month) {
@@ -10528,7 +10583,8 @@ function renderTalentAcquisition() {
 
   const totalOpen = TA_OPEN_REQS.reduce((s,r)=>s+r.openPosition, 0);
   const totalOnHold = TA_HOLD_POSITIONS.reduce((s,r)=>s+Math.max(0,r.target-r.joined), 0);
-  const activePipeline = TA_CANDIDATES.filter(c => !/reject|drop|no show|noshow|joined|offer decline|offer renege/i.test((c.finalStatus||'')+' '+(c.candidateStatus||''))).length;
+  const _pp = computePipelineByRequirement(TA_OPEN_REQS, TA_CANDIDATES, true), _sum = f => _pp.reduce((x, r) => x + f(r), 0) + (_pp.shared || []).reduce((x, g) => x + f(g), 0);
+  const activePipeline = _sum(r => r.pipelineCount), inScreening = _sum(r => r.st.screen);
   const offerResolved = offerToJoin.joined + offerToJoin.declined + offerToJoin.reneged;
   const declineRenegeRate = offerResolved ? Math.round((offerToJoin.declined+offerToJoin.reneged)/offerResolved*1000)/10 : null;
 
@@ -10598,7 +10654,7 @@ function renderTalentAcquisition() {
     kpi('Offer given, waiting for reply', offerWaitCount, 'candidate has not said yes or no yet') +
     kpi('Joined in '+periodLabel, joinsPeriod.count, 'people who joined in '+periodLabel+'; '+joinsPeriod.totalJoinedAllTime+' since tracking began') +
     kpi('On Hold', totalOnHold, TA_HOLD_POSITIONS.length+' requisitions on hold, kept separate from open', totalOnHold>0?'a':'g') +
-    kpi('Active Pipeline', activePipeline, 'candidates still in play right now') +
+    kpi('Active Pipeline', activePipeline, 'against open requisitions: shortlisted, in interviews, selected or offered; ' + inScreening + ' more in screening') +
     kpi('Real Avg Time to Fill', closureStats.avgDays!==null?closureStats.avgDays+' days':' - ', closureStats.sampleSize+' real closures, req received to DOJ (median '+(closureStats.medianDays!==null?closureStats.medianDays+'d':'—')+')');
 
   try {
@@ -10753,16 +10809,35 @@ function renderTalentAcquisition() {
 
   const dpPipeline = computePipelineByRequirement(dpOpenReqs, TA_CANDIDATES);
   const hasPrio = taHasPriority();
-  if (hasPrio) dpPipeline.sort((a, b) => (a.priority ? taPrioRank(a.priority) : 9) - (b.priority ? taPrioRank(b.priority) : 9) || a.pipelineCount - b.pipelineCount);
+  dpPipeline.sort((a, b) => (hasPrio ? (a.priority ? taPrioRank(a.priority) : 9) - (b.priority ? taPrioRank(b.priority) : 9) : 0) || (a.reqDate || 0) - (b.reqDate || 0));
   try {
     const pr = hasPrio ? computeOpenByPriority(dpOpenReqs, TA_CANDIDATES) : [];
     document.getElementById('ta-dp-prio-card').style.display = pr.length ? '' : 'none';
     if (pr.length) document.getElementById('ta-dp-prio-table').innerHTML = taPriorityTableHTML(pr);
   } catch (e) { console.error('TA priority (D&P) failed', e); }
-  document.getElementById('ta-dp-pipeline-table').innerHTML = dpPipeline.length
-    ? '<thead><tr>' + (hasPrio ? '<th>Priority</th>' : '') + '<th>Department</th><th>BU Head</th><th>Hiring Manager</th><th>Open Positions</th><th>Active Pipeline (dept-level)</th></tr></thead><tbody>' +
-      dpPipeline.map(r => `<tr>${hasPrio ? '<td>' + taPrioBadge(r.priority) + '</td>' : ''}<td>${r.department}${taReqSubtitle(r)}</td><td>${r.buHead}</td><td>${r.hiringManager||' - '}</td><td>${r.openPosition}</td><td><strong style="color:${r.pipelineCount===0?'#D13438':r.pipelineCount<3?'#DA8A00':'#107C10'}">${r.pipelineCount}</strong></td></tr>`).join('') + '</tbody>'
-    : '<tbody><tr><td colspan="6" style="text-align:center;color:#999;padding:12px">No open requisitions match the current filters.</td></tr></tbody>';
+  {
+    const z = v => v ? v : '<span style="color:#bbb">0</span>';
+    const fmtD = d => d instanceof Date && !isNaN(d) ? d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '-';
+    const T = k => dpPipeline.reduce((a, r) => a + (k === 'pipe' ? r.pipelineCount : k === 'open' ? r.openPosition : k === 'acc' ? (r.loiAccept || 0) + (r.docPending || 0) : r.st[k]), 0);
+    const kp = document.getElementById('ta-dp-pipe-kstrip');
+    const shT = k => (dpPipeline.shared || []).reduce((a, g) => a + (k === 'pipe' ? g.pipelineCount : g.st[k]), 0);
+    if (kp) kp.innerHTML = kpi('Open positions', T('open'), dpPipeline.length + ' requisitions') + kpi('Active pipeline', T('pipe') + shT('pipe'), 'shortlisted, in interviews, selected or offered' + (shT('pipe') ? '; ' + shT('pipe') + ' of them fit more than one requisition' : '')) + kpi('In screening', T('screen') + shT('screen'), 'sourced, not yet shortlisted') + kpi('On hold', T('hold') + shT('hold'), 'candidate or position on hold') + kpi('Accepted, awaiting joining', T('acc'), 'from the Open Requirements sheet');
+    const um = document.getElementById('ta-dp-pipe-unmatched');
+    const sh = dpPipeline.shared || [], shTot = k => sh.reduce((a, g) => a + (k === 'pipe' ? g.pipelineCount : g.st[k]), 0);
+    const roleOf = r => r.skillSet || taRoleOf(r) || r.department;
+    const shHTML = sh.length ? '<div class="ctitle" style="margin-top:14px">Candidates that fit more than one requisition</div><div class="note" style="margin:0 0 8px">Their skill set on the Base Sheet fits these requisitions equally (often it is just the department name), so they are not split between them.</div><div class="scrollbox"><table class="dt"><thead><tr><th>Department</th><th>Requisitions they fit</th><th>Screening</th><th>Shortlisted</th><th>In interviews</th><th>Selected / offered</th><th>Active pipeline</th><th>On hold</th></tr></thead><tbody>' +
+      sh.sort((x, y) => y.pipelineCount - x.pipelineCount || x.department.localeCompare(y.department)).map(g => `<tr><td>${g.department}</td><td>${g.reqs.sort((p, q) => (p.reqDate || 0) - (q.reqDate || 0)).map(r => roleOf(r) + ' (' + fmtD(r.reqDate) + ')').join('; ')}</td><td>${z(g.st.screen)}</td><td>${z(g.st.short)}</td><td>${z(g.st.interview)}</td><td>${z(g.st.selected + g.st.offered)}</td><td><strong>${g.pipelineCount}</strong></td><td>${z(g.st.hold)}</td></tr>`).join('') + '</tbody></table></div>' : '';
+    const notes = [];
+    if (dpPipeline.unmatched) notes.push(`${dpPipeline.unmatched} live candidate${dpPipeline.unmatched === 1 ? '' : 's'} in these departments were sourced before the requisition was raised or have a different skill set (usually candidates for positions already filled or closed), so they are not counted.`);
+    if (dpPipeline.noDept) notes.push(`${dpPipeline.noDept} live candidate${dpPipeline.noDept === 1 ? ' has' : 's have'} no department on the Base Sheet and cannot be linked to a requisition.`);
+    if (um) um.innerHTML = shHTML + (notes.length ? '<div style="margin-top:8px">' + notes.join(' ') + '</div>' : '');
+    const shareOf = r => (dpPipeline.shared || []).filter(g => g.reqs.some(q => q.department === r.department && q.skillSet === r.skillSet && taDay(q.reqDate) === taDay(r.reqDate))).reduce((a, g) => a + g.pipelineCount, 0);
+    document.getElementById('ta-dp-pipeline-table').innerHTML = dpPipeline.length
+      ? '<thead><tr>' + (hasPrio ? '<th>Priority</th>' : '') + '<th>Raised on</th><th>Days open</th><th>Department / role</th><th>BU Head</th><th>Hiring Manager</th><th>Open positions</th><th>Screening</th><th>Shortlisted</th><th>In interviews</th><th>Selected / offered</th><th>Active pipeline</th><th>On hold</th><th>Accepted, awaiting joining</th></tr></thead><tbody>' +
+        dpPipeline.map(r => `<tr>${hasPrio ? '<td>' + taPrioBadge(r.priority) + '</td>' : ''}<td style="white-space:nowrap">${fmtD(r.reqDate)}</td><td>${r.daysOpen === null ? '-' : r.daysOpen}</td><td>${r.department}${taReqSubtitle(r).replace(/Raised [A-Za-z]+ \d{4}(\s*·\s*)?/, '')}</td><td>${r.buHead}</td><td>${r.hiringManager||' - '}</td><td>${r.openPosition}</td><td>${z(r.st.screen)}</td><td>${z(r.st.short)}</td><td>${z(r.st.interview)}</td><td>${z(r.st.selected + r.st.offered)}</td><td>${(() => { const sp = shareOf(r), n = r.pipelineCount, col = n >= 3 ? '#107C10' : n > 0 || sp > 0 ? '#DA8A00' : '#D13438'; return `<strong style="color:${col}">${n}</strong>` + (sp ? ` <span style="color:#777;font-size:.75rem;white-space:nowrap">(+${sp} shared)</span>` : ''); })()}</td><td>${z(r.st.hold)}</td><td>${z((r.loiAccept||0)+(r.docPending||0))}</td></tr>`).join('') +
+        `<tr style="font-weight:700;background:#F4F6F5">${hasPrio ? '<td></td>' : ''}<td colspan="5">Total</td><td>${T('open')}</td><td>${T('screen')}</td><td>${T('short')}</td><td>${T('interview')}</td><td>${T('selected') + T('offered')}</td><td>${T('pipe')}</td><td>${T('hold')}</td><td>${T('acc')}</td></tr></tbody>`
+      : '<tbody><tr><td colspan="14" style="text-align:center;color:#999;padding:12px">No open requisitions match the current filters.</td></tr></tbody>';
+  }
 
   // ══════════════════════════════════════════════════════════════════
   // TA PERFORMANCE (Phase 3)  -  where the TA team's own delivery is
