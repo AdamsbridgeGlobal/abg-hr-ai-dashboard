@@ -490,7 +490,7 @@
 <div class="rep-sub" id="prep-nl">
   <div class="tab-banner"><strong>Monthly HR newsletter.</strong> choose the month, build it, check the preview, then download one PDF. The standard layout is a single page. It uses the Employee report for the numbers, the HR newsletter tracker for awards, events and updates, and the month folder in Employee Engagement Pics for photos.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label><select id="nl-month" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700"></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label><select id="nl-month" onchange="nlMonthChanged()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700"></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Layout:</label><select id="nl-layout" onchange="nlRelayout()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="one">One page</option><option value="oneann">One page, with annexure of people who left</option><option value="full">Detailed, several pages</option></select>
     <button onclick="nlBuild()" style="padding:9px 20px;background:#0D3133;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Build newsletter</button>
     <button id="nl-dl" disabled onclick="nlDownload()" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
@@ -3718,14 +3718,14 @@ function computeWomenInLeadership(currentEmps) {
 // Manager retention tiers — every manager with 5+ current reports, classified
 // by their most recent year's voluntary attrition rate, using the same
 // 8%/15% thresholds used everywhere else on this dashboard.
-function computeManagerRetentionTiers(allEmps, currentD) {
+function computeManagerRetentionTiers(allEmps, currentD, yearPick) {
   const mgrNames = [...new Set(allEmps.map(e=>e.mgr).filter(Boolean))];
   const results = mgrNames.map(mgr => {
     const sub = allEmps.filter(e => e.mgr === mgr);
     const currentTeam = sub.filter(e => isCurrentlyActiveStatus(e.status)).length;
     if (currentTeam < 5) return null;
     const years = [2026, 2025].filter(y => { const s = computeYearSummary(sub, y); return s.monthlySeries.reduce((sm,r)=>sm+r.joins,0) > 0 || s.totalExits > 0; });
-    const y = years[0] || 2025;
+    const y = yearPick ? parseInt(yearPick) : (years[0] || 2025);
     const s = computeYearSummary(sub, y);
     const color = s.rate > 15 ? 'r' : s.rate > 8 ? 'a' : 'g';
     return { mgr, currentTeam, rate: s.rate, volExits: s.volExits, avgHC: s.avgHC, year: y, color };
@@ -4959,9 +4959,13 @@ function initSharedFilters() {
   const yearSel = document.getElementById('ohi-year-select');
   if (yearSel && yearSel.options.length === 0) {
     const allYearsInData = getAvailableYears(ALL_EMPLOYEES);
-    [2025, 2026].filter(y => allYearsInData.includes(y)).forEach(y => {
-      const o = document.createElement('option'); o.value = y; o.textContent = y; yearSel.appendChild(o);
+    const yrs = allYearsInData.filter(y => y >= 2025).sort((a, b) => b - a);
+    yrs.forEach(y => {
+      const o = document.createElement('option'); o.value = y; o.textContent = y + (y === new Date().getFullYear() ? ' (to date)' : ''); yearSel.appendChild(o);
     });
+    // Show the year the tab actually calculates: the latest year with real joins or exits.
+    const live = yrs.find(y => { const sm = computeYearSummary(ALL_EMPLOYEES, y); return sm.totalExits > 0 || sm.monthlySeries.reduce((a, r) => a + r.joins, 0) > 0; });
+    if (live) { yearSel.value = String(live); OHI_YEAR_FILTER = String(live); }
   }
 }
 function onSharedFilterChange() {
@@ -5565,6 +5569,14 @@ function nlRenderPreview() {
   const host = document.getElementById('nl-preview'); if (!host) return;
   if (!NL.pages.length) { host.innerHTML = '<div class="note" style="padding:14px">Choose the month and click <strong>Build newsletter</strong>. The preview appears here and can then be downloaded as a PDF.</div>'; return; }
   host.innerHTML = '<div style="zoom:.8;display:flex;flex-direction:column;gap:18px;align-items:center">' + NL.pages.map(p => '<div style="box-shadow:0 2px 10px rgba(0,0,0,.18)">' + p + '</div>').join('') + '</div>';
+}
+function nlMonthChanged() {
+  if (typeof NL === 'undefined' || !NL.data) return;
+  NL.data = null; NL.pages = null;
+  const pv = document.getElementById('nl-preview'); if (pv) pv.innerHTML = '';
+  const dl = document.getElementById('nl-dl'); if (dl) dl.disabled = true;
+  const sel = document.getElementById('nl-month'), st = document.getElementById('nl-status');
+  if (st) st.textContent = 'Press Build newsletter for ' + (sel.options[sel.selectedIndex] || {}).text + '.';
 }
 async function nlBuild() {
   if (NL.busy) return; NL.busy = true;
@@ -8109,7 +8121,7 @@ function renderHealthCheck() {
   // Retention tiers computed here for use in "What needs leadership attention" below —
   // no longer shown as a standalone card; that per-manager detail now lives entirely
   // on the Manager Health tab's Voluntary Attrition column instead.
-  const tiers = computeManagerRetentionTiers(ohiFilteredEmpsAll, ohiD);
+  const tiers = computeManagerRetentionTiers(ohiFilteredEmpsAll, ohiD, idx.year);
   const worstRetention = tiers.risk.sort((a,b)=>b.rate-a.rate)[0];
 
   // ── What needs leadership attention — scoped to the selected department when one is picked ──
@@ -9851,7 +9863,7 @@ function renderDeptHealthCheck() {
   const thinInDept = deptManagers.filter(m => getSpanValue(m) === 1);
 
   // Attrition for this department, most recent available year among 2025-2026
-  const yearsToCheck = [2026, 2025];
+  const yearsToCheck = OHI_YEAR_FILTER ? [parseInt(OHI_YEAR_FILTER)] : [2026, 2025];
   let latestYearSummary = null, latestYear = null;
   for (const y of yearsToCheck) {
     const s = computeYearSummary(deptEmpsAll, y);
