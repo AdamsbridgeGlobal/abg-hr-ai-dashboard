@@ -946,7 +946,7 @@
 </div>
 
 <div class="pg" id="p1">
-  <div class="tab-banner"><strong>Who is here today.</strong> headcount by category, department, level, location and gender, plus real month-on-month growth. Use <strong>Department</strong> to slice every card, and <strong>Year / Month</strong> to see the organisation as it stood on a past date. The employee survey (ESAT 2026) is the last section. <a onclick="openTab('pguide')">Guide →</a></div>
+  <div class="tab-banner"><strong>Who is here today.</strong> headcount by category, department, level, location and gender, plus real month-on-month growth. Use <strong>Department</strong>, <strong>BU Head</strong> and <strong>Project</strong> to slice every card, and <strong>Year / Month</strong> to see the organisation as it stood on a past date. The employee survey (ESAT 2026) is the last section. <a onclick="openTab('pguide')">Guide →</a></div>
   <div class="card" style="background:#F5F4F2;border:1.5px solid #73847B">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label>
@@ -955,6 +955,8 @@
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
       <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+      <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label>
+      <select id="snap-project-select" onchange="snapFilterChanged()" title="Filters this whole tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:160px"><option value="">All projects</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Year:</label>
       <select id="snap-asof-year" onchange="snapFilterChanged(true)" title="Show the organisation as it stood at the end of a past year or month" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:110px"><option value="">Today</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label>
@@ -1005,7 +1007,7 @@
     </div>
     <div class="note" style="margin:0 0 10px" id="snap-hc-note"></div>
     <div class="chwrap tall"><canvas id="ch-monthly-hc" role="img" aria-label="Line chart of real closing headcount at the end of each month"></canvas></div>
-    <div class="scrollbox" style="margin-top:10px"><table class="dt" id="snap-hc-table"></table></div>
+    <div class="scrollbox" style="margin-top:10px"><table class="dt" id="snap-hc-table"></table></div><div class="note" style="margin:6px 0 0">The grey line under a number is interns for that month. Interns are not part of headcount or attrition rates; under Closing HC it adds the interns at month end to give the total including interns.</div>
   </div>
 
   <!-- 3. Structure — department, level, seniority -->
@@ -1318,7 +1320,7 @@
 
     <div class="card">
       <div class="ctitle">Monthly detail for the selected year — real numbers, no extrapolation</div>
-      <div class="scrollbox"><table class="dt" id="attr-monthly-table"></table></div>
+      <div class="scrollbox"><table class="dt" id="attr-monthly-table"></table></div><div class="note" style="margin:6px 0 0">The grey line under a number is interns for that month. Interns are not part of headcount or attrition rates; under Closing HC it adds the interns at month end to give the total including interns.</div>
     </div>
 
     <div class="card">
@@ -1366,7 +1368,7 @@
     <div class="card">
       <div class="ctitle">Monthly detail for one department — same layout as the overall monthly table</div>
       <div id="attr-dept-monthly-hiring-note" style="margin-bottom:10px"></div>
-      <div class="scrollbox"><table class="dt" id="attr-dept-monthly-table"></table></div>
+      <div class="scrollbox"><table class="dt" id="attr-dept-monthly-table"></table></div><div class="note" style="margin:6px 0 0">The grey line under a number is interns for that month. Interns are not part of headcount or attrition rates; under Closing HC it adds the interns at month end to give the total including interns.</div>
     </div>
   </div>
 
@@ -1728,6 +1730,17 @@ let BU_FILTER = ''; // global BU Head filter ('' = all)
 let INTERNS_ALL = []; // every row whose Category is Intern (any status). Kept out of headcount, attrition and every other tab; shown only as their own fact.
 let INTERNS_SCOPED = []; // INTERNS_ALL after the BU Head filter
 function isInternRec(e) { return String(e.category||'').trim().toLowerCase() === 'intern'; }
+// Intern movement by month (joins, exits, interns at month-end), from the same monthly logic as employees.
+// Interns stay out of headcount and attrition rates; these numbers sit beside them so totals reconcile
+// with a headcount report that does count interns.
+const INTERN_ZERO = { joins: 0, exits: 0, chc: 0, ohc: 0 };
+function internMonthMap(filter) { const m = {}; try { computeAttritionSeries(INTERNS_SCOPED.filter(filter || (() => true))).forEach(r => { m[r.month] = r; }); } catch (e) { console.warn(e); } return m; }
+function internMoves(filter, start, end) {
+  const pop = INTERNS_SCOPED.filter(filter || (() => true)), inW = d => d && diComp(d) >= diComp(start) && diComp(d) <= diComp(end);
+  return { joins: pop.filter(e => inW(e.doj)).length, exits: pop.filter(e => !isCurrentlyActiveStatus(e.status) && inW(e.exitDate)).length };
+}
+function internSub(n, word) { return n ? `<div style="font-size:.7rem;color:#888;font-weight:400;white-space:nowrap">${word.replace('{n}', n).replace('{s}', n === 1 ? '' : 's')}</div>` : ''; }
+function projMatch(e, p) { if (!p) return true; const v = String(e.project || '').trim().toLowerCase(); return p === '__none' ? !v : v === p; }
 function internFacts(dept) {
   const list = INTERNS_SCOPED.filter(e => !dept || e.dept === dept);
   const act = list.filter(e => isCurrentlyActiveStatus(e.status));
@@ -5177,10 +5190,11 @@ function repRenderAttr() {
     ['Average headcount', Math.round(ys.avgHC).toLocaleString(), 'average of the monthly averages'],
     ['Left within 90 days', early, yearExits.length ? Math.round(early / yearExits.length * 100) + '% of exits' : '']
   ]);
-  const rows = ys.monthlySeries.map(r => [r.month, r.ohc, r.joins, r.exits, r.vol, r.chc, r.monthly_pct + '%', r.ytd_vol_pct + '%']);
+  const repIMap = internMonthMap(e => (!dept || e.dept === dept) && locMatch(e, loc));
+  const rows = ys.monthlySeries.map(r => { const im = repIMap[r.month] || INTERN_ZERO; return [r.month, r.ohc, r.joins + internSub(im.joins, '+{n} intern{s}'), r.exits + internSub(im.exits, '{n} intern{s}'), r.vol, r.chc + internSub(im.chc, '+{n} intern{s} = ' + (r.chc + im.chc).toLocaleString()), r.monthly_pct + '%', r.ytd_vol_pct + '%']; });
   let locTbl = ''; try { const lr = computeLocAttrRows(pop, year); if (lr.length) locTbl = repSec('Voluntary, immediate and early attrition by month, ' + year + (loc ? ' — ' + loc : '')) + repTable(['Month','Vol. exits','Vol. month','Vol. YTD','Vol. annualised','Immediate exits (<90d)','Immediate YTD','Immediate annualised','Early exits (90d–1y)','Early YTD','Early annualised'], lr.map(r => [r.month, r.vol, r.volM.toFixed(1)+'%', r.volY.toFixed(1)+'%', r.volA.toFixed(1)+'%', r.im, r.imY.toFixed(1)+'%', r.imA.toFixed(1)+'%', r.er, r.erY.toFixed(1)+'%', r.erA.toFixed(1)+'%'])); } catch (e) { console.error('loc rows failed', e); }
   let locDept = ''; try { const dr = locDeptRows(pop, year); if (dr.length) locDept = repSec('Department-wise, ' + year + (loc ? ' — ' + loc.replace('+',' + ') : '')) + repTable(['Department','Avg HC','Vol. exits','Vol. YTD','Vol. annualised','Immediate exits','Immediate YTD','Early exits','Early YTD'], dr.map(r => [r.dept, r.avg, r.vol, r.volY.toFixed(1)+'%', r.volA.toFixed(1)+'%', r.im, r.imY.toFixed(1)+'%', r.er, r.erY.toFixed(1)+'%'])); } catch (e) { console.error('loc dept failed', e); }
-  const monthly = repSec('Month by month, ' + year) + repTable(['Month', 'Opening', 'Joined', 'Exits', 'Voluntary', 'Closing', 'Monthly attrition', 'Voluntary, year to date'], rows);
+  const monthly = repSec('Month by month, ' + year) + repTable(['Month', 'Opening', 'Joined', 'Exits', 'Voluntary', 'Closing', 'Monthly attrition', 'Voluntary, year to date'], rows) + '<div style="font-size:.66rem;color:#777;margin:-4px 0 10px">Interns are not part of headcount or attrition rates. The grey line under Joined, Exits and Closing shows interns for the month, and Closing adds the interns at month end to give the total including interns.</div>';
   let reasons = '', tenure = '', byDept = '';
   try {
     const tr = computeTopExitReasons(pop, start, end, 8);
@@ -5474,7 +5488,10 @@ function nlMetrics(y, m) {
   exits.forEach(e => { const k = e.dept || 'Other'; (byDept[k] = byDept[k] || { dept: k, j: 0, x: 0 }).x++; });
   const depts = Object.values(byDept).sort((a, b) => (b.j + b.x) - (a.j + a.x) || a.dept.localeCompare(b.dept));
   const reasons = computeTopExitReasons(emps, ms, me, 6).reasons.filter(r => !/not recorded/i.test(r.reason));
-  return { y, m, m0, cur, prev, prevLabel: prev ? prev.month.split(' ')[0] : '', trend, exits, depts, reasons, monthName: NL_MONFULL[m0] };
+  const inM = d => d && diComp(d) >= si && diComp(d) <= ei;
+  const iRow = (computeAttritionSeries(INTERNS_ALL).find(r => r.month === lab(y, m0)) || {});
+  const interns = { joins: INTERNS_ALL.filter(e => inM(e.doj)).length, exits: INTERNS_ALL.filter(e => !isCurrentlyActiveStatus(e.status) && inM(e.exitDate)).length, chc: iRow.chc || 0 };
+  return { y, m, m0, cur, prev, prevLabel: prev ? prev.month.split(' ')[0] : '', trend, exits, depts, reasons, interns, monthName: NL_MONFULL[m0] };
 }
 function nlTenure(d, x) { if (!d || !x) return ''; let mo = (x.getUTCFullYear() - d.getUTCFullYear()) * 12 + x.getUTCMonth() - d.getUTCMonth(); if (x.getUTCDate() < d.getUTCDate()) mo--; mo = Math.max(0, mo); const yy = Math.floor(mo / 12), r = mo % 12; return yy ? yy + 'y ' + r + 'm' : r + 'm'; }
 function nlFmtDate(d) { return d ? d.getUTCDate() + ' ' + NL_MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : ''; }
@@ -5544,7 +5561,7 @@ function nlBlocks(D, annOnly) {
   const dh = p ? c.chc - p.chc : 0;
   const s1 = 'Headcount closed ' + M.monthName + ' at <strong>' + nlNum(c.chc) + '</strong>' + (p ? (dh === 0 ? ', unchanged from ' + pl : ', ' + (dh > 0 ? 'up ' : 'down ') + nlNum(Math.abs(dh)) + ' (' + (Math.abs(dh) / p.chc * 100).toFixed(1) + '%) from ' + pl) : '') + '.';
   const s2 = '<strong>' + nlNum(c.joins) + '</strong> people joined' + (p ? ', ' + nlCmpWord(c.joins, p.joins) + ' the ' + nlNum(p.joins) + ' who joined in ' + pl : '') + '.';
-  B.push('<div data-keep="1">' + nlSection('Headcount and hiring').replace('data-keep="1"', '') + '<div style="font-size:13px;line-height:1.7;margin-top:8px">' + s1 + ' ' + s2 + ' Interns are not counted in headcount.</div></div>');
+  B.push('<div data-keep="1">' + nlSection('Headcount and hiring').replace('data-keep="1"', '') + '<div style="font-size:13px;line-height:1.7;margin-top:8px">' + s1 + ' ' + s2 + (M.interns && (M.interns.joins || M.interns.exits || M.interns.chc) ? ' Interns, counted separately: ' + nlNum(M.interns.joins) + ' joined, ' + nlNum(M.interns.exits) + ' left, ' + nlNum(M.interns.chc) + ' at month end, so headcount including interns was <strong>' + nlNum(c.chc + M.interns.chc) + '</strong>.' : ' Interns are not counted in headcount.') + '</div></div>');
   const tl = M.trend.map(r => r.month.split(' ')[0]);
   if (M.trend.length > 1) B.push('<div style="display:flex;gap:14px"><div style="flex:1;border:1px solid #E1E5E3;border-radius:6px;padding:8px"><div style="font-size:11.5px;font-weight:700;color:' + NL_T + '">Headcount, last ' + M.trend.length + ' months</div>' + nlLineSvg(tl, M.trend.map(r => r.chc), 340, 190) + '</div><div style="flex:1;border:1px solid #E1E5E3;border-radius:6px;padding:8px"><div style="font-size:11.5px;font-weight:700;color:' + NL_T + '">Joined <span style="display:inline-block;width:9px;height:9px;background:' + NL_T + '"></span> and left <span style="display:inline-block;width:9px;height:9px;background:' + NL_O + '"></span></div>' + nlBarsSvg(tl, M.trend.map(r => r.joins), M.trend.map(r => r.exits), 340, 190) + '</div></div>');
   if (M.depts.length) {
@@ -8669,6 +8686,15 @@ function renderOrgSnapshot() {
     [...new Set(ALL_EMPLOYEES.map(e=>e.dept).filter(Boolean))].sort().forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; snapDeptSel.appendChild(o); });
   }
   const snapDeptFilter = snapDeptSel.value;
+  const projSel = document.getElementById('snap-project-select');
+  if (projSel && projSel.options.length === 1) {
+    // Spellings that differ only in capitals ("Acc" / "ACC") are one project; the most used spelling is shown.
+    const grp = {}; ALL_EMPLOYEES_FULL.forEach(e => { const p = String(e.project || '').trim(); if (!p) return; const k = p.toLowerCase(); (grp[k] = grp[k] || {})[p] = (grp[k][p] || 0) + 1; });
+    Object.entries(grp).map(([k, sp]) => [k, Object.entries(sp).sort((a, b) => b[1] - a[1])[0][0]]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, label]) => { const o = document.createElement('option'); o.value = k; o.textContent = label; projSel.appendChild(o); });
+    const o = document.createElement('option'); o.value = '__none'; o.textContent = 'No project named'; projSel.appendChild(o);
+  }
+  const snapProj = projSel ? projSel.value : '';
+  const snapScope = e => (!snapDeptFilter || e.dept === snapDeptFilter) && projMatch(e, snapProj);
   // Year / Month options (built once; future months are disabled)
   const asYearSel = document.getElementById('snap-asof-year'), asMonSel = document.getElementById('snap-asof-month');
   const nowD = new Date(), curYear = nowD.getUTCFullYear();
@@ -8683,10 +8709,10 @@ function renderOrgSnapshot() {
   [...asMonSel.options].forEach(o => { if (o.value === '') return; o.disabled = (ysel === null || ysel === curYear) && parseInt(o.value) > nowD.getUTCMonth(); });
   if (asMonSel.value !== '' && asMonSel.options[asMonSel.selectedIndex].disabled) asMonSel.value = '';
   const snapAsOf = snapAsOfDate();
-  const snapEmpsAll = snapDeptFilter ? ALL_EMPLOYEES.filter(e => e.dept === snapDeptFilter) : ALL_EMPLOYEES;
+  const snapEmpsAll = (snapDeptFilter || snapProj) ? ALL_EMPLOYEES.filter(snapScope) : ALL_EMPLOYEES;
   const snapEmpsActive = snapAsOf ? snapEmpsAll.filter(e => wasActiveAt(e, snapAsOf)) : snapEmpsAll.filter(e => isCurrentlyActiveStatus(e.status));
-  const snapD = (snapDeptFilter || snapAsOf) ? computeAggregates(snapEmpsActive) : D;
-  const snapInternN = INTERNS_SCOPED.filter(e => (!snapDeptFilter || e.dept === snapDeptFilter) && (snapAsOf ? wasActiveAt(e, snapAsOf) : isCurrentlyActiveStatus(e.status))).length;
+  const snapD = (snapDeptFilter || snapAsOf || snapProj) ? computeAggregates(snapEmpsActive) : D;
+  const snapInternN = INTERNS_SCOPED.filter(e => snapScope(e) && (snapAsOf ? wasActiveAt(e, snapAsOf) : isCurrentlyActiveStatus(e.status))).length;
   if (snapAsOf) {
     const tn = snapEmpsActive.filter(e => e.doj).map(e => (snapAsOf - e.doj) / (365.25 * 86400000));
     snapD.avg_tenure = tn.length ? Math.round(tn.reduce((a, b) => a + b, 0) / tn.length * 10) / 10 : 0;
@@ -8710,6 +8736,7 @@ function renderOrgSnapshot() {
   const hiresThisYear = snapAsOf ? ytdRows.reduce((s, r) => s + r.joins, 0) : (trueJoinsByYear[currentYear] || 0);
   if (snapAsOf) { yearSummary.volExits = ytdRows.reduce((s, r) => s + r.vol, 0); yearSummary.totalExits = ytdRows.reduce((s, r) => s + r.exits, 0); }
   const involExitsThisYear = yearSummary.totalExits - yearSummary.volExits;
+  const snapIM = internMoves(snapScope, new Date(Date.UTC(kpiYear, 0, 1)), snapAsOf || new Date());
 
   const deptSorted = Object.entries(snapD.dept).sort((a,b)=>b[1]-a[1]);
   const topDept = deptSorted[0];
@@ -8720,9 +8747,9 @@ function renderOrgSnapshot() {
     kpi('Permanent / Contract', permanentHC+' / '+contractHC, 'by employment category') +
     kpi('On probation', probationHC, snapD.total?Math.round(probationHC/snapD.total*100)+'% of HC':'', 'a') +
     kpi('Interns', snapInternN, 'reported separately, not in headcount') +
-    kpi(kpiYear+' hires', hiresThisYear, snapAsOf ? 'joined Jan to ' + SNAP_MON[kpiUpto] + ' ' + kpiYear : 'joined so far this year') +
-    kpi(kpiYear+' exits', yearSummary.volExits+' / '+involExitsThisYear, snapAsOf ? 'voluntary / involuntary, Jan to ' + SNAP_MON[kpiUpto] : 'voluntary / involuntary', involExitsThisYear>yearSummary.volExits?'a':'g') +
-    kpi('Avg tenure', snapD.avg_tenure+'y', (snapDeptFilter||'company-wide') + (snapAsOf ? ', at that date' : ''), 'a');
+    kpi(kpiYear+' hires', hiresThisYear, (snapAsOf ? 'joined Jan to ' + SNAP_MON[kpiUpto] + ' ' + kpiYear : 'joined so far this year') + (snapIM.joins ? '; plus ' + snapIM.joins + ' intern' + (snapIM.joins === 1 ? '' : 's') : '')) +
+    kpi(kpiYear+' exits', yearSummary.volExits+' / '+involExitsThisYear, (snapAsOf ? 'voluntary / involuntary, Jan to ' + SNAP_MON[kpiUpto] : 'voluntary / involuntary') + (snapIM.exits ? '; plus ' + snapIM.exits + ' intern exit' + (snapIM.exits === 1 ? '' : 's') : ''), involExitsThisYear>yearSummary.volExits?'a':'g') +
+    kpi('Avg tenure', snapD.avg_tenure+'y', ((snapDeptFilter || '') + (snapDeptFilter && snapProj ? ' / ' : '') + (snapProj ? (snapProj === '__none' ? 'no project named' : projSel.options[projSel.selectedIndex].text) : '') || 'company-wide') + (snapAsOf ? ', at that date' : ''), 'a');
 
   // ── Headcount by employment category — every real category found in the
   // source data, not just the 2 the KPI tiles above call out by name (plus
@@ -8979,6 +9006,7 @@ function renderOrgSnapshot() {
 
   const hcFullSeries = computeAttritionSeries(snapEmpsAll);
   const hcYearSeries = hcFullSeries.filter(r => r.year === hcSelectedYear).filter(inAsOf);
+  const snapIMap = internMonthMap(snapScope);
 
   const hcFirstMonth = hcYearSeries[0], hcLastMonth = hcYearSeries[hcYearSeries.length-1];
   const hcYearGrowth = hcFirstMonth && hcLastMonth ? hcLastMonth.chc - hcFirstMonth.ohc : null;
@@ -9001,7 +9029,7 @@ function renderOrgSnapshot() {
 
   document.getElementById('snap-hc-table').innerHTML = hcYearSeries.length ?
     '<thead><tr><th>Month</th><th>Opening HC</th><th>New Hires</th><th>Exits</th><th>Closing HC</th><th>Change</th></tr></thead><tbody>' +
-    hcYearSeries.map(r => `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}</td><td class="r-red">${r.exits||' - '}</td><td><strong>${r.chc}</strong></td><td style="color:${r.chc>=r.ohc?'#107C10':'#D13438'}">${r.chc-r.ohc>=0?'+':''}${r.chc-r.ohc}</td></tr>`).join('') + '</tbody>'
+    hcYearSeries.map(r => { const im = snapIMap[r.month] || INTERN_ZERO; return `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}${internSub(im.joins, '+{n} intern{s}')}</td><td class="r-red">${r.exits||' - '}${internSub(im.exits, '{n} intern{s}')}</td><td><strong>${r.chc}</strong>${internSub(im.chc, '+{n} intern{s} = ' + (r.chc + im.chc).toLocaleString())}</td><td style="color:${r.chc>=r.ohc?'#107C10':'#D13438'}">${r.chc-r.ohc>=0?'+':''}${r.chc-r.ohc}</td></tr>`; }).join('') + '</tbody>'
     : '<thead><tr><th colspan="6">No data for '+hcSelectedYear+'</th></tr></thead>';
 
   // ── Qualification (absorbed from the retired Growth & Hiring tab) ──
@@ -9661,6 +9689,8 @@ function renderAttritionInner(LOC) {
   // matches whatever slice is selected, not always the whole company. ──
   const kpiPop = sharedDeptFilter ? ATTR_POP.filter(e => e.dept === sharedDeptFilter) : ATTR_POP;
   const fullSeries = computeAttritionSeries(kpiPop);
+  const attrIMap = internMonthMap(e => (!sharedDeptFilter || e.dept === sharedDeptFilter) && (!LOC || locMatch(e, LOC)));
+  const attrIM = internMoves(e => (!sharedDeptFilter || e.dept === sharedDeptFilter) && (!LOC || locMatch(e, LOC)), new Date(Date.UTC(sharedYear, 0, 1)), new Date(Date.UTC(sharedYear, 11, 31)));
   const latestRealRow = fullSeries.length ? fullSeries[fullSeries.length-1] : null;
   const currentMonthLabel = latestRealRow ? latestRealRow.month : null;
   const currentMonthRow = latestRealRow;
@@ -9678,7 +9708,7 @@ function renderAttritionInner(LOC) {
   document.getElementById('attr-hiring-vs-attrition').innerHTML = `
     <div style="background:${hcColor2}12;border-left:4px solid ${hcColor2};border-radius:6px;padding:10px 16px">
       <strong style="color:${hcColor2};font-size:.85rem">${hiringOutpacesAttr ? 'Hiring is outpacing voluntary attrition' : 'Voluntary attrition is outpacing hiring'}</strong>
-      <div style="font-size:.78rem;color:#444;margin-top:4px">${ytdJoins} new joiners vs ${thisYearSummary.volExits} voluntary exits so far in ${sharedYear}${sharedDeptFilter?' for '+sharedDeptFilter:''}. ${hiringOutpacesAttr
+      <div style="font-size:.78rem;color:#444;margin-top:4px">${ytdJoins} new joiners vs ${thisYearSummary.volExits} voluntary exits so far in ${sharedYear}${sharedDeptFilter?' for '+sharedDeptFilter:''}${attrIM.joins || attrIM.exits ? ' (interns, counted separately: ' + attrIM.joins + ' joined, ' + attrIM.exits + ' left)' : ''}. ${hiringOutpacesAttr
         ? `Real turnover is happening, but replacement hiring is currently keeping net headcount from shrinking.`
         : `Voluntary exits are running ahead of new hires — net headcount is under real pressure from this.`}</div>
     </div>`;
@@ -9702,7 +9732,7 @@ function renderAttritionInner(LOC) {
 
   document.getElementById('attr-monthly-table').innerHTML = monthlySeriesForYear.length ?
     '<thead><tr><th>Month</th><th>Opening HC</th><th>New Hires</th><th>Voluntary Attrition</th><th>Involuntary Attrition</th><th>Closing HC</th><th>Avg HC</th><th>Monthly Attrition</th><th>YTD Attrition</th><th>Annualised</th></tr></thead><tbody>' +
-    monthlySeriesForYear.map(r => `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}</td><td class="r-red">${r.vol||' - '}</td><td>${r.invol||' - '}</td><td>${r.chc}</td><td>${r.avg_hc}</td><td>${r.vol_monthly_pct.toFixed(1)}%</td><td>${r.ytd_vol_pct.toFixed(1)}%</td><td>${r.vol_ann_pct.toFixed(1)}%</td></tr>`).join('') + '</tbody>'
+    monthlySeriesForYear.map(r => `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}${internSub((attrIMap[r.month] || INTERN_ZERO).joins, '+{n} intern{s}')}</td><td class="r-red">${r.vol||' - '}${internSub((attrIMap[r.month] || INTERN_ZERO).vol || 0, '{n} intern{s}')}</td><td>${r.invol||' - '}${internSub(((attrIMap[r.month] || INTERN_ZERO).exits || 0) - ((attrIMap[r.month] || INTERN_ZERO).vol || 0), '{n} intern{s}')}</td><td>${r.chc}${internSub((attrIMap[r.month] || INTERN_ZERO).chc, '+{n} intern{s}')}</td><td>${r.avg_hc}</td><td>${r.vol_monthly_pct.toFixed(1)}%</td><td>${r.ytd_vol_pct.toFixed(1)}%</td><td>${r.vol_ann_pct.toFixed(1)}%</td></tr>`).join('') + '</tbody>'
     : '<thead><tr><th colspan="10">No data for '+monthlyYear+'</th></tr></thead>';
 
   const earlyAttrFullSeries = computeEarlyAttritionSeries(ATTR_POP);
@@ -9753,7 +9783,7 @@ function renderAttritionInner(LOC) {
 
     document.getElementById('attr-dept-monthly-table').innerHTML = deptMonthlySeriesForYear.length ?
       '<thead><tr><th>Month</th><th>Opening HC</th><th>New Hires</th><th>Voluntary Attrition</th><th>Involuntary Attrition</th><th>Closing HC</th><th>Avg HC</th><th>Monthly Attrition</th><th>YTD Attrition</th><th>Annualised</th></tr></thead><tbody>' +
-      deptMonthlySeriesForYear.map(r => `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}</td><td class="r-red">${r.vol||' - '}</td><td>${r.invol||' - '}</td><td>${r.chc}</td><td>${r.avg_hc}</td><td>${r.vol_monthly_pct.toFixed(1)}%</td><td>${r.ytd_vol_pct.toFixed(1)}%</td><td>${r.vol_ann_pct.toFixed(1)}%</td></tr>`).join('') + '</tbody>'
+      deptMonthlySeriesForYear.map(r => `<tr><td><strong>${r.month}</strong></td><td>${r.ohc}</td><td class="r-green">+${r.joins}${internSub((attrIMap[r.month] || INTERN_ZERO).joins, '+{n} intern{s}')}</td><td class="r-red">${r.vol||' - '}${internSub((attrIMap[r.month] || INTERN_ZERO).vol || 0, '{n} intern{s}')}</td><td>${r.invol||' - '}${internSub(((attrIMap[r.month] || INTERN_ZERO).exits || 0) - ((attrIMap[r.month] || INTERN_ZERO).vol || 0), '{n} intern{s}')}</td><td>${r.chc}${internSub((attrIMap[r.month] || INTERN_ZERO).chc, '+{n} intern{s}')}</td><td>${r.avg_hc}</td><td>${r.vol_monthly_pct.toFixed(1)}%</td><td>${r.ytd_vol_pct.toFixed(1)}%</td><td>${r.vol_ann_pct.toFixed(1)}%</td></tr>`).join('') + '</tbody>'
       : '<thead><tr><th colspan="10">No data for '+selectedMonthlyDept+' in '+selectedMonthlyYear+'</th></tr></thead>';
   }
 
