@@ -435,7 +435,7 @@
   <div class="tab-banner"><strong>Leadership one-pager.</strong> the headline numbers, the Health Index and what is flagged, on one page. Choose a Department or BU Head, check the preview, then download.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-lead-dept" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All departments</option></select>
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
     
     <button onclick="repDownload('rep-lead-preview','lead','rep-lead-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
     <span id="rep-lead-status" style="font-size:.78rem;color:#888"></span>
@@ -446,7 +446,7 @@
   <div class="tab-banner"><strong>Attrition report.</strong> monthly and year-to-date attrition, exit reasons, tenure at exit and department comparison. Interns are not counted.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-attr-dept" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All departments</option></select>
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Location:</label><select id="rep-attr-loc" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All locations</option></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Year:</label><select id="rep-attr-year" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"></select>
     <button onclick="repDownload('rep-attr-preview','attr','rep-attr-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
@@ -458,7 +458,7 @@
   <div class="tab-banner"><strong>Attrition by Department and Manager.</strong> year-to-date leavers, annualised attrition against the 17% target and the month-by-month view, by department and by manager. Choose filters, check the preview, then download.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-dm-dept" onchange="repDmDeptChange()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All departments</option></select>
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Manager:</label><select id="rep-dm-mgr" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All managers</option></select><label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label><select id="rep-dm-month" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"></select>
     <button onclick="repDownload('rep-dm-preview','dm','rep-dm-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
     <span id="rep-dm-status" style="font-size:.78rem;color:#888"></span>
@@ -469,7 +469,7 @@
   <div class="tab-banner"><strong>Manager attrition table.</strong> one table, one row per active manager: opening headcount, joiners, voluntary attrition, closing headcount, and the monthly, year-to-date and annualised rates. Choose filters, check the preview, then download.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-mt-dept" onchange="repMtDeptChange()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All departments</option></select>
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Manager:</label><select id="rep-mt-mgr" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All managers</option></select><label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label><select id="rep-mt-month" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"></select>
     <button onclick="repDownload('rep-mt-preview','mt','rep-mt-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
     <span id="rep-mt-status" style="font-size:.78rem;color:#888"></span>
@@ -480,7 +480,7 @@
   <div class="tab-banner"><strong>Survey &amp; culture report.</strong> the ESAT 2026 result, what employees want improved against why people left, and the culture metrics. Survey results are reported by department.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-esat-dept" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All departments</option></select>
-    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+    <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
     
     <button onclick="repDownload('rep-esat-preview','esat','rep-esat-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
     <span id="rep-esat-status" style="font-size:.78rem;color:#888"></span>
@@ -580,7 +580,7 @@
       <label style="font-size:.85rem;color:#555;font-weight:600">Department:</label>
       <select id="insights-dept-select" style="padding:8px 14px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:.85rem;min-width:240px"></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <label style="font-size:.85rem;color:#555;font-weight:600;margin-left:8px">Report:</label>
       <select id="insights-period-select" onchange="renderInsights()" style="padding:8px 14px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700">
         <option value="yearly">Yearly</option>
@@ -827,7 +827,7 @@
         <option value="">Overall</option>
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Year:</label>
       <select id="ohi-year-select" onchange="onSharedFilterChange()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700"></select>
       <span style="font-size:.7rem;color:#888;margin-left:auto">Applies to Org Health Check, Manager Health, and Diversity</span>
@@ -954,9 +954,7 @@
         <option value="">Overall</option>
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
-      <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label>
-      <select id="snap-project-select" onchange="snapFilterChanged()" title="Filters this whole tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:160px"><option value="">All projects</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Year:</label>
       <select id="snap-asof-year" onchange="snapFilterChanged(true)" title="Show the organisation as it stood at the end of a past year or month" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:110px"><option value="">Today</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700">Month:</label>
@@ -1092,8 +1090,8 @@
           <option value="">All billable verticals combined</option>
         </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select>
-        <select id="pyramid-project-select" onchange="renderAll()" style="padding:7px 12px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:.8rem;font-weight:600">
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
+        <select id="pyramid-project-select" onchange="renderAll()" style="display:none;padding:7px 12px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:.8rem;font-weight:600">
           <option value="">All projects</option>
         </select>
       </div>
@@ -1112,7 +1110,7 @@
         <option value="">Overall</option>
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <span style="font-size:.7rem;color:#888;margin-left:auto">Applies to Org Health Check, Manager Health, and Diversity</span>
     </div>
   </div>
@@ -1190,7 +1188,7 @@
         <option value="">Overall</option>
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <span style="font-size:.7rem;color:#888;margin-left:auto">Applies to Org Health Check, Manager Health, and Diversity</span>
     </div>
   </div>
@@ -1257,7 +1255,7 @@
         <option value="">All departments</option>
       </select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">BU Head:</label>
-      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select>
+      <select class="bu-sel" onchange="onBuFilterChange(this.value)" title="Filters this whole tab to one BU Head's people" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:190px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project (Projects column of the employee report)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
       <label style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Location:</label><select id="attr-shared-loc-select" onchange="renderAttrition()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:170px"><option value="">All locations</option></select>
       <select id="attr-shared-year-select" onchange="renderAttrition()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700"></select>
       <select id="attr-shared-month-select" onchange="renderAttrition()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700">
@@ -3175,6 +3173,7 @@ function initBuFilter() {
     sel.style.display = vis; if (lb && lb.tagName === 'LABEL') lb.style.display = vis;
   });
   refreshBuOptions();
+  refreshProjOptions();
 }
 function refreshBuOptions() {
   document.querySelectorAll('.bu-sel').forEach(sel => {
@@ -3191,7 +3190,9 @@ function onDeptChangedForBu() {
   let conflict = false;
   sels.forEach(sel => { const ds = deptSelectOf(sel); if (ds && ds.value && BU_FILTER && !buOptionsHTML(ds.value).names.includes(BU_FILTER)) conflict = true; });
   if (conflict) { onBuFilterChange(''); return; }
+  if (projConflict()) { onProjFilterChange(''); return; }
   refreshBuOptions();
+  refreshProjOptions();
 }
 // After a BU Head change: departments list shows only that BU Head's departments.
 function applyBuToDeptSelects() {
@@ -3206,18 +3207,49 @@ function applyBuToDeptSelects() {
   ['ohi-shared-dept-select','div-shared-dept-select','mgr-shared-dept-select'].forEach(id => { const ds = document.getElementById(id); if (ds) ds.value = SHARED_DEPT_FILTER; });
 }
 function rebuildBuScoped() {
-  ALL_EMPLOYEES = BU_FILTER ? ALL_EMPLOYEES_FULL.filter(e => e.buHead === BU_FILTER) : ALL_EMPLOYEES_FULL;
+  ALL_EMPLOYEES = (BU_FILTER || PROJ_FILTER) ? ALL_EMPLOYEES_FULL.filter(e => (!BU_FILTER || e.buHead === BU_FILTER) && projMatch(e, PROJ_FILTER)) : ALL_EMPLOYEES_FULL;
   RAW_EMPLOYEES = ALL_EMPLOYEES.filter(e => isCurrentlyActiveStatus(e.status));
-  INTERNS_SCOPED = BU_FILTER ? INTERNS_ALL.filter(e => e.buHead === BU_FILTER) : INTERNS_ALL;
+  INTERNS_SCOPED = (BU_FILTER || PROJ_FILTER) ? INTERNS_ALL.filter(e => (!BU_FILTER || e.buHead === BU_FILTER) && projMatch(e, PROJ_FILTER)) : INTERNS_ALL;
   D = computeAggregates(RAW_EMPLOYEES);
+}
+// ── Shared Project filter: one value for every tab, like BU Head. The list on each tab shows only the
+// projects of the people in that tab's Department (and BU Head). Spellings that differ only in capitals
+// ("Acc" / "ACC") are one project; the most used spelling is shown.
+let PROJ_FILTER = '';
+function projOptions(dept) {
+  const grp = {};
+  ALL_EMPLOYEES_FULL.concat(INTERNS_ALL).filter(e => (!BU_FILTER || e.buHead === BU_FILTER) && (!dept || e.dept === dept)).forEach(e => { const p = String(e.project || '').trim(); if (!p) return; const k = p.toLowerCase(); (grp[k] = grp[k] || {})[p] = (grp[k][p] || 0) + 1; });
+  return Object.entries(grp).map(([k, sp]) => [k, Object.entries(sp).sort((x, y) => y[1] - x[1])[0][0]]).sort((x, y) => x[1].localeCompare(y[1]));
+}
+function projLabel() { if (!PROJ_FILTER) return ''; if (PROJ_FILTER === '__none') return 'no project named'; const hit = projOptions('').find(x => x[0] === PROJ_FILTER); return hit ? hit[1] : PROJ_FILTER; }
+function projDeptOf(ps) { const bu = ps.previousElementSibling && ps.previousElementSibling.previousElementSibling; return bu && bu.classList.contains('bu-sel') ? deptSelectOf(bu) : null; }
+function refreshProjOptions() {
+  const has = ALL_EMPLOYEES_FULL.some(e => String(e.project || '').trim());
+  document.querySelectorAll('.proj-sel').forEach(ps => {
+    const lb = ps.previousElementSibling; ps.style.display = has ? '' : 'none'; if (lb && lb.classList.contains('proj-lab')) lb.style.display = has ? '' : 'none';
+    const ds = projDeptOf(ps), list = projOptions(ds ? ds.value : '');
+    ps.innerHTML = '<option value="">All projects</option>' + list.map(([k, l]) => `<option value="${k.replace(/"/g, '&quot;')}">${l.replace(/</g, '&lt;')}</option>`).join('') + '<option value="__none">No project named</option>';
+    ps.value = PROJ_FILTER && [...ps.options].some(o => o.value === PROJ_FILTER) ? PROJ_FILTER : '';
+  });
+}
+function onProjFilterChange(v) {
+  PROJ_FILTER = v || '';
+  try { rebuildBuScoped(); renderAll(); refreshProjOptions(); refreshBuOptions(); } catch (err) { console.error('Project filter failed', err); }
+}
+// A Department or BU Head pick that the chosen project does not belong to sends Project back to "All projects".
+function projConflict() {
+  if (!PROJ_FILTER || PROJ_FILTER === '__none') return false;
+  return [...document.querySelectorAll('.proj-sel')].some(ps => { const ds = projDeptOf(ps); return !projOptions(ds ? ds.value : '').some(x => x[0] === PROJ_FILTER); });
 }
 function onBuFilterChange(v) {
   BU_FILTER = v || '';
+  if (projConflict()) PROJ_FILTER = '';
   try {
     applyBuToDeptSelects();
     rebuildBuScoped();
     renderAll();
     refreshBuOptions();
+    refreshProjOptions();
   } catch (err) { console.error('BU Head filter failed', err); }
 }
 // Per-BU-Head comparison — always built from the FULL data so every BU Head is visible side by side.
@@ -5109,7 +5141,7 @@ function repTable(head, rows, widths) {
 }
 function repSec(t) { return `<div style="font-size:.9rem;font-weight:800;color:#0D3133;margin:14px 0 6px">${t}</div>`; }
 function repDot(c) { return `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${{ r: '#D13438', a: '#DA8A00', g: '#107C10' }[c] || '#9AA5A0'};margin-right:6px"></span>`; }
-function repScopeText(dept) { return [dept, BU_FILTER].filter(Boolean).join(' / ') || 'the whole organisation'; }
+function repScopeText(dept) { return [dept, BU_FILTER, PROJ_FILTER ? 'Project: ' + projLabel() : ''].filter(Boolean).join(' / ') || 'the whole organisation'; }
 
 function repRenderLead() {
   const host = document.getElementById('rep-lead-preview'); if (!host) return;
@@ -5215,7 +5247,7 @@ function repRenderEsat() {
   const dept = repScope('esat');
   let body = '';
   if (!ESAT_ROWS.length) body = '<div style="font-size:.8rem;color:#555;margin:8px 0">The survey results have not loaded in this session. Refresh the dashboard and try again.</div>';
-  else if (BU_FILTER) body = '<div style="font-size:.8rem;color:#555;margin:8px 0">Survey results are reported by department. Clear the BU Head filter to see them.</div>';
+  else if (BU_FILTER || PROJ_FILTER) body = '<div style="font-size:.8rem;color:#555;margin:8px 0">Survey results are reported by department. Clear the BU Head and Project filters to see them.</div>';
   else {
     const sc = esatScope(dept), es = sc ? esatCompute(sc.surveyDept) : null;
     if (!es || !es.n) body = '<div style="font-size:.8rem;color:#555;margin:8px 0">No survey responses match this department.</div>';
@@ -8481,7 +8513,7 @@ function cultureMetricsHTML(dept) {
   const left12Pct = act.length ? Math.round(left12 / act.length * 1000) / 10 : null;
   let es = null, sc = null, note = '';
   if (ESAT_ROWS.length && !BU_FILTER) { sc = esatScope(dept); if (sc) { const e0 = esatCompute(sc.surveyDept); if (e0.n) es = e0; } }
-  else if (ESAT_ROWS.length && BU_FILTER) note = 'Survey-based measures are reported by department. Clear the BU Head filter to see them.';
+  else if (ESAT_ROWS.length && (BU_FILTER || PROJ_FILTER)) note = 'Survey-based measures are reported by department. Clear the BU Head and Project filters to see them.';
   const st = k => { if (!es) return null; const x = es.stmts.find(y => y.k === k); return x && x.fav !== null ? x.fav : null; };
   const chip = (label, v) => v === null ? '' : `<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><span style="flex:1;font-size:.78rem;color:#333">${label}</span><span style="width:46%">${esatBar(v, '#0D3133')}</span></div>`;
   const rows = [];
@@ -8513,7 +8545,7 @@ function renderEsatHealth() {
   const wrap = document.getElementById('ohi-esat-wrap'), head = document.getElementById('ohi-esat-head'); if (!wrap) return;
   const hide = () => { wrap.innerHTML = ''; if (head) head.style.display = 'none'; };
   if (!ESAT_ROWS.length) return hide();
-  if (BU_FILTER) { if (head) head.style.display = ''; wrap.innerHTML = '<div class="note">Survey results are reported by department. Clear the BU Head filter to see them.</div>'; return; }
+  if (BU_FILTER || PROJ_FILTER) { if (head) head.style.display = ''; wrap.innerHTML = '<div class="note">Survey results are reported by department. Clear the BU Head and Project filters to see them.</div>'; return; }
   const dept = SHARED_DEPT_FILTER || '';
   const sc = esatScope(dept); if (!sc) return hide();
   const es = esatCompute(sc.surveyDept); if (!es.n) return hide();
@@ -8569,7 +8601,7 @@ function renderEsatSection(dept, asOf) {
   const headEl = document.getElementById('esat-head');
   const hide = () => { wrap.innerHTML = ''; if (headEl) headEl.style.display = 'none'; };
   if (!ESAT_ROWS.length || asOf) return hide();
-  if (BU_FILTER) { if (headEl) headEl.style.display = ''; wrap.innerHTML = '<div class="note">Survey results are reported by department. Clear the BU Head filter to see them.</div>'; return; }
+  if (BU_FILTER || PROJ_FILTER) { if (headEl) headEl.style.display = ''; wrap.innerHTML = '<div class="note">Survey results are reported by department. Clear the BU Head and Project filters to see them.</div>'; return; }
   const sc = esatScope(dept); if (!sc) return hide();
   const es = esatCompute(sc.surveyDept); if (!es.n) return hide();
   if (headEl) headEl.style.display = '';
@@ -8686,14 +8718,7 @@ function renderOrgSnapshot() {
     [...new Set(ALL_EMPLOYEES.map(e=>e.dept).filter(Boolean))].sort().forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; snapDeptSel.appendChild(o); });
   }
   const snapDeptFilter = snapDeptSel.value;
-  const projSel = document.getElementById('snap-project-select');
-  if (projSel && projSel.options.length === 1) {
-    // Spellings that differ only in capitals ("Acc" / "ACC") are one project; the most used spelling is shown.
-    const grp = {}; ALL_EMPLOYEES_FULL.forEach(e => { const p = String(e.project || '').trim(); if (!p) return; const k = p.toLowerCase(); (grp[k] = grp[k] || {})[p] = (grp[k][p] || 0) + 1; });
-    Object.entries(grp).map(([k, sp]) => [k, Object.entries(sp).sort((a, b) => b[1] - a[1])[0][0]]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([k, label]) => { const o = document.createElement('option'); o.value = k; o.textContent = label; projSel.appendChild(o); });
-    const o = document.createElement('option'); o.value = '__none'; o.textContent = 'No project named'; projSel.appendChild(o);
-  }
-  const snapProj = projSel ? projSel.value : '';
+  const snapProj = ''; // the shared Project filter already narrows ALL_EMPLOYEES and INTERNS_SCOPED
   const snapScope = e => (!snapDeptFilter || e.dept === snapDeptFilter) && projMatch(e, snapProj);
   // Year / Month options (built once; future months are disabled)
   const asYearSel = document.getElementById('snap-asof-year'), asMonSel = document.getElementById('snap-asof-month');
@@ -8749,7 +8774,7 @@ function renderOrgSnapshot() {
     kpi('Interns', snapInternN, 'reported separately, not in headcount') +
     kpi(kpiYear+' hires', hiresThisYear, (snapAsOf ? 'joined Jan to ' + SNAP_MON[kpiUpto] + ' ' + kpiYear : 'joined so far this year') + (snapIM.joins ? '; plus ' + snapIM.joins + ' intern' + (snapIM.joins === 1 ? '' : 's') : '')) +
     kpi(kpiYear+' exits', yearSummary.volExits+' / '+involExitsThisYear, (snapAsOf ? 'voluntary / involuntary, Jan to ' + SNAP_MON[kpiUpto] : 'voluntary / involuntary') + (snapIM.exits ? '; plus ' + snapIM.exits + ' intern exit' + (snapIM.exits === 1 ? '' : 's') : ''), involExitsThisYear>yearSummary.volExits?'a':'g') +
-    kpi('Avg tenure', snapD.avg_tenure+'y', ((snapDeptFilter || '') + (snapDeptFilter && snapProj ? ' / ' : '') + (snapProj ? (snapProj === '__none' ? 'no project named' : projSel.options[projSel.selectedIndex].text) : '') || 'company-wide') + (snapAsOf ? ', at that date' : ''), 'a');
+    kpi('Avg tenure', snapD.avg_tenure+'y', ((snapDeptFilter || '') + (snapDeptFilter && PROJ_FILTER ? ' / ' : '') + (PROJ_FILTER ? projLabel() : '') || 'company-wide') + (snapAsOf ? ', at that date' : ''), 'a');
 
   // ── Headcount by employment category — every real category found in the
   // source data, not just the 2 the KPI tiles above call out by name (plus
