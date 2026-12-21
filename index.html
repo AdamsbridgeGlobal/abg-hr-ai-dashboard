@@ -2004,7 +2004,7 @@ async function loadTalentAcquisitionData(token) {
           l1Status: normTA(I.l1Status>=0 ? r[I.l1Status] : ''),
           l2Status: normTA(I.l2Status>=0 ? r[I.l2Status] : ''),
           finalStatus: normTA(I.finalStatus>=0 ? r[I.finalStatus] : ''),
-          candidateStatus: normTA(I.candidateStatus>=0 ? r[I.candidateStatus] : ''),
+          candidateStatus: taCanonStatus(normTA(I.candidateStatus>=0 ? r[I.candidateStatus] : '')),
           loiIssuedDate: parseExcelDate(I.loiIssuedDate>=0 ? r[I.loiIssuedDate] : null),
           loiAcceptDate: parseExcelDate(I.loiAcceptDate>=0 ? r[I.loiAcceptDate] : null),
           doj: parseExcelDate(I.doj>=0 ? r[I.doj] : null),
@@ -2044,6 +2044,7 @@ async function loadTalentAcquisitionData(token) {
         target: findCol(headers, ['Target']),
         loiAccept: findCol(headers, ['LOI Accept']),
         loiPending: findCol(headers, ['LOI Pending']),
+        loiOffered: findCol(headers, ['LOI Offered']),
         docPending: findCol(headers, ['Document Pending']),
         joined: findCol(headers, ['Joined']),
         openPosition: findCol(headers, ['Open Position']),
@@ -2111,7 +2112,8 @@ async function loadTalentAcquisitionData(token) {
           skillSet: String(I.skillSet>=0 ? (r[I.skillSet]||'') : '').trim(),
           target: numOr0(I.target>=0 ? r[I.target] : null),
           loiAccept: numOr0(I.loiAccept>=0 ? r[I.loiAccept] : null),
-          loiPending: numOr0(I.loiPending>=0 ? r[I.loiPending] : null),
+          loiPending: numOr0(I.loiPending>=0 ? r[I.loiPending] : null) + numOr0(I.loiOffered>=0 ? r[I.loiOffered] : null),
+          loiOffered: numOr0(I.loiOffered>=0 ? r[I.loiOffered] : null),
           docPending: numOr0(I.docPending>=0 ? r[I.docPending] : null),
           joined: numOr0(I.joined>=0 ? r[I.joined] : null),
           // Self-calculated as Target minus everyone already accounted for
@@ -2125,7 +2127,7 @@ async function loadTalentAcquisitionData(token) {
           // those three columns were all zero in the data first tested
           // against; once the live data had real values there, that
           // silently inflated Open Position and Total Hiring Demand.
-          openPosition: Math.max(0, numOr0(I.target>=0 ? r[I.target] : null) - numOr0(I.joined>=0 ? r[I.joined] : null) - numOr0(I.loiAccept>=0 ? r[I.loiAccept] : null) - numOr0(I.loiPending>=0 ? r[I.loiPending] : null) - numOr0(I.docPending>=0 ? r[I.docPending] : null)),
+          openPosition: Math.max(0, numOr0(I.target>=0 ? r[I.target] : null) - numOr0(I.joined>=0 ? r[I.joined] : null) - numOr0(I.loiAccept>=0 ? r[I.loiAccept] : null) - numOr0(I.loiPending>=0 ? r[I.loiPending] : null) - numOr0(I.loiOffered>=0 ? r[I.loiOffered] : null) - numOr0(I.docPending>=0 ? r[I.docPending] : null)),
           comment: String(I.comment>=0 ? (r[I.comment]||'') : '').trim(),
           priority: taPrioLabel(I.priority>=0 ? r[I.priority] : ''),
           poc: String(I.poc>=0 ? (r[I.poc]||'') : '').trim(),
@@ -2203,7 +2205,7 @@ async function loadTalentAcquisitionData(token) {
           name: normFS(FI.candidateName>=0 ? r[FI.candidateName] : ''),
           email: normFS(FI.email>=0 ? r[FI.email] : '').toLowerCase(),
           designation: normFS(FI.designation>=0 ? r[FI.designation] : ''),
-          candidateStatus: normFS(FI.candidateStatus>=0 ? r[FI.candidateStatus] : ''),
+          candidateStatus: taCanonStatus(normFS(FI.candidateStatus>=0 ? r[FI.candidateStatus] : '')),
           doj: parseExcelDate(FI.doj>=0 ? r[FI.doj] : null),
           hiringManager: normFS(FI.hiringManager>=0 ? r[FI.hiringManager] : ''),
           buHead: normFS(FI.buHead>=0 ? r[FI.buHead] : '') || '(not recorded)',
@@ -2547,6 +2549,7 @@ async function loadData() {
     // contained inside loadTalentAcquisitionData's own try/catch.
     // The tracker gets at most 2 minutes; if it is not back by then the dashboard opens without it.
     await Promise.race([loadTalentAcquisitionData(token), new Promise(res => setTimeout(() => { console.warn('TA: the recruitment tracker took longer than 2 minutes; opening the dashboard without it.'); res(); }, 120000))]);
+    try { taNormalizeNames(); } catch (e) { console.warn('TA: name matching skipped', e); }
 
     renderAll();
     // Survey loads in the background; the sections that use it redraw once it arrives.
@@ -4324,6 +4327,69 @@ function computeBUHeadPipeline(openReqs) {
 
 // Offer-to-join — real leakage after someone has already said yes to an
 // offer, using the real Candidate Status field.
+// The tracker spells the same status several ways ("Docs pending", "Document pending", "LOI offered").
+// Every status is mapped to one spelling as it loads, so no candidate drops out of a count.
+function taCanonStatus(v) {
+  const t = String(v || '').trim(), l = t.toLowerCase().replace(/\s+/g, ' ');
+  if (!l) return '';
+  if (/^docs? pending|^document(s)? pending/.test(l)) return 'Document Pending';
+  if (/^loi offer/.test(l)) return 'LOI Offered';
+  if (/^loi pending/.test(l)) return 'LOI Pending';
+  if (/^loi accept/.test(l)) return 'LOI Accept';
+  if (/^offer decline/.test(l)) return 'Offer Decline';
+  if (/^offer renege/.test(l)) return 'Offer Renege';
+  if (/^joined$/.test(l)) return 'Joined';
+  return t;
+}
+// ── One name per department and BU Head ──
+// The tracker is typed by hand, so the same department or person appears several ways
+// ("Insurance" / "Insurance Summarization", "BHanumathi" / "Bhanumathi", "Mohammed Ali" / "Mohamed Ali").
+// Each TA spelling is matched to the official name in the employee report:
+//   same letters ignoring case and spaces; a shortened form ("Lease" -> Lease Abstraction);
+//   initials ("COE", "L&D"); a typo of one or two letters; a first name alone when only one person has it.
+// A spelling that fits more than one official name, or none, is left as typed. Text that is not a name
+// ("Yet to confirm", "Need to share", a location in the Department column) is cleared.
+const TA_NAME_JUNK = /^(bu head|department|location|need to share|yet to (share|confirm)|tbd|na|n\/a|-|focus area.*|chennai|cbe|coimbatore|chennai (&|or|and) cbe|chennai (&|or|and) coimbatore)$/i;
+// Fixed matches for short forms the rules below cannot decide on their own ("Development" fits two departments).
+const TA_DEPT_ALIAS = { pfa: 'fpa', development: 'softwaredevelopment', dev: 'softwaredevelopment', coe: 'centerofexcellence', coex: 'centerofexcellence' };
+function taSquash(v) { return String(v || '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]/g, ''); }
+function taInitials(v) { return String(v || '').split(/[^A-Za-z0-9]+/).filter(w => w && !/^(of|and|the)$/i.test(w)).map(w => w[0]).join('').toLowerCase(); }
+function taLev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; } for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return m[a.length][b.length]; }
+function taMatchName(raw, canon, isPerson) {
+  const t = String(raw || '').trim(); if (!t) return '';
+  if (TA_NAME_JUNK.test(t)) return '';
+  let k = taSquash(t); if (!isPerson && TA_DEPT_ALIAS[k]) k = TA_DEPT_ALIAS[k];
+  const C = canon.map(c => ({ c, k: taSquash(c) }));
+  const one = list => list.length === 1 ? list[0].c : null;
+  let hit = one(C.filter(x => x.k === k)); if (hit) return hit;
+  if (k.length >= 4) { hit = one(C.filter(x => x.k.startsWith(k) || (!isPerson && x.k.includes(k)))); if (hit) return hit; }
+  if (!isPerson && k.length >= 2) { hit = one(C.filter(x => taInitials(x.c) === k)); if (hit) return hit; }
+  if (k.length >= 6) { hit = one(C.filter(x => taLev(k, x.k) <= 2)); if (hit) return hit; }
+  if (isPerson) {
+    const words = t.toLowerCase().split(/\s+/).filter(Boolean);
+    const first = words[0].replace(/[^a-z]/g, '');
+    if (first.length >= 4) {
+      // full name typed with a different surname spelling, or first name alone: match on first name when only one person has it
+      const byFirst = C.filter(x => { const f = x.c.toLowerCase().split(/\s+/)[0].replace(/[^a-z]/g, ''); return f === first || (first.length >= 6 && taLev(first, f) <= 1); });
+      if (byFirst.length === 1 && (words.length === 1 || byFirst[0].c.toLowerCase().split(/\s+/).length === 1 || (words[1] && byFirst[0].c.toLowerCase().split(/\s+/)[1] && byFirst[0].c.toLowerCase().split(/\s+/)[1][0] === words[1][0]))) return byFirst[0].c;
+    }
+  }
+  return t;
+}
+let TA_NAME_MAP = { dept: {}, bu: {} };
+function taNormalizeNames() {
+  const emps = (typeof ALL_EMPLOYEES_FULL !== 'undefined' ? ALL_EMPLOYEES_FULL : []).concat(typeof INTERNS_ALL !== 'undefined' ? INTERNS_ALL : []);
+  const depts = [...new Set(emps.map(e => String(e.dept || '').trim()).filter(Boolean))];
+  const bus = [...new Set(emps.map(e => String(e.buHead || '').trim()).filter(Boolean))];
+  const memo = { dept: {}, bu: {} };
+  const D = v => { const raw = /not recorded/i.test(v || '') ? '' : String(v || '').trim(); if (!(raw in memo.dept)) memo.dept[raw] = taMatchName(raw, depts, false); return memo.dept[raw] || '(not recorded)'; };
+  const B = v => { const raw = /not recorded/i.test(v || '') ? '' : String(v || '').trim(); if (!(raw in memo.bu)) memo.bu[raw] = taMatchName(raw, bus, true); return memo.bu[raw] || '(not recorded)'; };
+  [TA_CANDIDATES, TA_OPEN_REQS, TA_HOLD_POSITIONS, TA_FINAL_SELECT].forEach(list => (list || []).forEach(r => { if ('department' in r) r.department = D(r.department); if ('buHead' in r) r.buHead = B(r.buHead); }));
+  TA_NAME_MAP = memo;
+  const changed = m => Object.entries(m).filter(([a, b]) => a && a !== b);
+  console.log('TA names matched to the employee report:', { departments: changed(memo.dept), buHeads: changed(memo.bu) });
+}
 function computeOfferToJoin(candidates) {
   const loiOffered = candidates.filter(c => /loi offered|loi accept|joined|offer decline|offer renege|document pending/i.test(c.candidateStatus||'')).length;
   const loiAccepted = candidates.filter(c => /loi accept|joined|document pending/i.test(c.candidateStatus||'')).length;
