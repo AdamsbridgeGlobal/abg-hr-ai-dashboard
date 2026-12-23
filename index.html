@@ -428,7 +428,7 @@
   <div class="card" style="background:#F5F4F2;border:1.5px solid #73847B">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <span style="font-size:.82rem;color:#0D3133;font-weight:700">Report:</span>
-      <button class="rep-pill" id="rep-pill-prep-nl" onclick="repSelect('prep-nl')">Monthly newsletter</button><button class="rep-pill on" id="rep-pill-prep-lead" onclick="repSelect('prep-lead')">Leadership one-pager</button><button class="rep-pill" id="rep-pill-prep-attr" onclick="repSelect('prep-attr')">Attrition report</button><button class="rep-pill" id="rep-pill-prep-dm" onclick="repSelect('prep-dm')">Attrition by department and manager</button><button class="rep-pill" id="rep-pill-prep-mt" onclick="repSelect('prep-mt')">Manager attrition table</button><button class="rep-pill" id="rep-pill-prep-esat" onclick="repSelect('prep-esat')">Survey & culture report</button><button class="rep-pill" id="rep-pill-prep-taw" onclick="repSelect('prep-taw')">Weekly TA report</button><button class="rep-pill" id="rep-pill-prep-ta" onclick="repSelect('prep-ta')">Talent Acquisition report</button><button class="rep-pill" id="rep-pill-prep-hre" onclick="repSelect('prep-hre')">HRBP &amp; ECD report</button><button class="rep-pill" id="rep-pill-prep-imp" onclick="repSelect('prep-imp')">Before &amp; after report</button><button class="rep-pill" id="rep-pill-porgpdf" onclick="repSelect('porgpdf')">Org chart</button><button class="rep-pill" id="rep-pill-p11" onclick="repSelect('p11')">Department health report</button>
+      <button class="rep-pill" id="rep-pill-prep-nl" onclick="repSelect('prep-nl')">Monthly newsletter</button><button class="rep-pill on" id="rep-pill-prep-lead" onclick="repSelect('prep-lead')">Leadership one-pager</button><button class="rep-pill" id="rep-pill-prep-attr" onclick="repSelect('prep-attr')">Attrition report</button><button class="rep-pill" id="rep-pill-prep-dm" onclick="repSelect('prep-dm')">Attrition by department and manager</button><button class="rep-pill" id="rep-pill-prep-mt" onclick="repSelect('prep-mt')">Manager attrition table</button><button class="rep-pill" id="rep-pill-prep-esat" onclick="repSelect('prep-esat')">Survey & culture report</button><button class="rep-pill" id="rep-pill-prep-taw" onclick="repSelect('prep-taw')">Weekly TA report</button><button class="rep-pill" id="rep-pill-prep-ta" onclick="repSelect('prep-ta')">Talent Acquisition report</button><button class="rep-pill" id="rep-pill-prep-hre" onclick="repSelect('prep-hre')">HRBP &amp; ECD report</button><button class="rep-pill" id="rep-pill-prep-imp" onclick="repSelect('prep-imp')">HR five-month report</button><button class="rep-pill" id="rep-pill-porgpdf" onclick="repSelect('porgpdf')">Org chart</button><button class="rep-pill" id="rep-pill-p11" onclick="repSelect('p11')">Department health report</button>
     </div>
   </div>
 <div class="rep-sub" id="prep-lead">
@@ -443,7 +443,7 @@
   <div id="rep-lead-preview"></div>
 </div>
 <div class="rep-sub" id="prep-imp">
-  <div class="tab-banner"><strong>Before &amp; after report.</strong> compares the months before the HR team was formed with the months since, side by side: headcount, hiring, exits, attrition, early exits and exit reasons, by month and by department. Monthly averages are used because the two periods have different lengths. Interns are shown separately.</div>
+  <div class="tab-banner"><strong>HR five-month report.</strong> what HR delivered since the team was formed: results (live from the employee report and the recruitment tracker, plus figures reported by the HR team), what was set up, what comes next and recognition, with the before-and-after detail at the end. Monthly averages are used because the two periods have different lengths. Interns are shown separately.</div>
   <div class="card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">Department:</label><select id="rep-imp-dept" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px"><option value="">All departments</option></select>
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">BU Head:</label><select class="bu-sel" onchange="onBuFilterChange(this.value)" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px"><option value="">All BU Heads</option></select><label class="proj-lab" style="font-size:.82rem;color:#0D3133;font-weight:700;margin-left:10px">Project:</label><select class="proj-sel" onchange="onProjFilterChange(this.value)" title="Filters every tab to one project" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;max-width:220px"><option value="">All projects</option></select>
@@ -451,7 +451,15 @@
     <label style="font-size:.82rem;color:#0D3133;font-weight:700">HR team from:</label><select id="rep-imp-split" onchange="repRerender()" style="padding:8px 14px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;min-width:150px;min-width:90px"></select>
     <button onclick="repDownload('rep-imp-preview','imp','rep-imp-status')" style="padding:9px 20px;background:#E69F50;color:#fff;border:none;border-radius:6px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer">Download PDF</button>
     <span id="rep-imp-status" style="font-size:.78rem;color:#888"></span>
-  </div></div>
+  </div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-size:.82rem;font-weight:700;color:#0D3133">Edit the parts of the report that come from the HR team, not the data</summary>
+    <div style="margin-top:8px"><div style="font-size:.78rem;font-weight:700;color:#0D3133">Results reported by the HR team (rows in the Results table)</div><div style="font-size:.7rem;color:#888">Measure | Before | Since</div><textarea id="rep-imp-res" data-box="res" oninput="impSave(this)" rows="4" style="width:100%;margin-top:4px;padding:8px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.78rem"></textarea></div>
+    <div style="margin-top:8px"><div style="font-size:.78rem;font-weight:700;color:#0D3133">Also delivered (points under the Results table)</div><div style="font-size:.7rem;color:#888">Label | What was delivered</div><textarea id="rep-imp-also" data-box="also" oninput="impSave(this)" rows="7" style="width:100%;margin-top:4px;padding:8px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.78rem"></textarea></div>
+    <div style="margin-top:8px"><div style="font-size:.78rem;font-weight:700;color:#0D3133">What HR set up</div><div style="font-size:.7rem;color:#888">Area | Initiative | Done / Running / In progress | Result (optional; {hrbp}, {ecd}, {ta} = live figures)</div><textarea id="rep-imp-did" data-box="did" oninput="impSave(this)" rows="12" style="width:100%;margin-top:4px;padding:8px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.78rem"></textarea></div>
+    <div style="margin-top:8px"><div style="font-size:.78rem;font-weight:700;color:#0D3133">In progress and next 90 days</div><div style="font-size:.7rem;color:#888">Label | What comes next</div><textarea id="rep-imp-next" data-box="next" oninput="impSave(this)" rows="7" style="width:100%;margin-top:4px;padding:8px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.78rem"></textarea></div>
+    <div style="margin-top:8px"><div style="font-size:.78rem;font-weight:700;color:#0D3133">Recognition</div><div style="font-size:.7rem;color:#888">Group | Award or milestone</div><textarea id="rep-imp-rec" data-box="rec" oninput="impSave(this)" rows="8" style="width:100%;margin-top:4px;padding:8px;border:1.5px solid #73847B;border-radius:6px;font-family:inherit;font-size:.78rem"></textarea></div>
+    <div style="font-size:.72rem;color:#888;margin-top:4px">Kept in this browser. <button type="button" onclick="impResetAll()" style="padding:3px 9px;border:1px solid #73847B;background:#fff;border-radius:5px;font-size:.72rem;cursor:pointer">Reset all to the default text</button></div>
+  </details></div>
   <div id="rep-imp-preview"></div>
 </div>
 <div class="rep-sub" id="prep-attr">
@@ -6607,7 +6615,15 @@ function repRenderHre() {
 // ── Before & after report ──
 // Splits a year at the month the HR team was formed (default Aug 2026) and puts the two periods side by side.
 // Periods differ in length, so counts are shown per month; the current month counts by the share of days gone.
+const IMP_DEF = { did: 'HR structure | Six-function India HR model (HR Business Partnering, Employee Care, Talent Acquisition, HR Operations and Payroll, Compliance, Administration), refined with Prithip and Jagan | Done |\nHR structure | HRBP contacts and business-unit ownership across Chennai and Coimbatore | Running | {hrbp}\nManagement cadence | KRAs for every HR lead, cascaded to their teams, with monthly check-ins | Running |\nManagement cadence | Weekly functional reviews, a monthly HR review with rotating presenters, and a weekly action tracker | Running |\nManagement cadence | Teams channels and shared trackers for six HR functions | Done |\nPeople data | Live HR analytics dashboard: headcount, attrition, early exits, hiring, org and manager health; project view and intern movement added on leadership request (21 Dec) | Running |\nPeople data | Monthly HR newsletter and weekly TA report for leadership | Running |\nEmployee listening | ESAT 2026, with department action plans on workload and pay fairness | Done |\nEmployee listening | Quarterly leadership HR pulse survey | Running |\nEmployee care | Employee Care (HR ECD) tracking; stay interviews and exit questionnaires; retention reported as a share of resignations | Running | {ecd}\nEmployee care | Monthly payroll clinics, an advance engagement calendar and an HR ticketing tool (live since late Nov) | Running |\nRecognition | "One Thing You Did" peer recognition with automated appreciation cards | Running |\nRecognition | Celebrations: Fun@Work, birthdays, Coimbatore Sports Day, Ayudha Pooja, Diwali | Done |\nTalent acquisition | TA reporting on conversion, long-open roles, hiring-manager ownership and requisition-to-offer time | Running | {ta}\nTalent acquisition | Post-offer candidate calls and earlier document collection to cut dropouts | Running |\nPay and cost | PF change in HCM; basic pay from 40% to 50% of salary (Sep) | Done |\nPay and cost | Salary grids and market benchmarking for 1,790 employees | Done |\nCompliance | NATS registration and SOC 2 Phase 2 audit (Oct) | Done |\nPolicy | Employee handbook consolidated: leave, grievance, POSH, whistleblowing, training sponsorship, conduct, separation | In progress | Legal clearance next\nStrategy | Global delivery location study for leadership | Done |', res: 'Offer-to-join conversion | 83% | 87% Sep · 78% Oct · 90.2% Nov\nAverage offer turnaround | 30 days | 27 days Sep · 25 days Oct', also: 'Hiring | 47 joiners in September, 94% of the hiring target\nRetention | 8 employees retained through HRBP interventions in September; in December (to 21 Dec), 40 stay interviews for 47 resignations and 6 retained\nEmployee listening | ESAT 2026 had 1,648 responses (90.2% participation) and an eNPS of +57\nPayroll | 100% accurate in September and October\nCost | PF change and basic pay from 40% to 50% of salary (Sep): reported savings of about ₹2 lakh a month (₹24 lakh a year)\nPay fairness | Salary grids and market benchmarking for 1,790 employees; the 21 Dec review found 566 of 1,668 below band minimum, to be addressed through the July appraisal', next: 'Goals and appraisal | Designation-level goals and KRAs agreed with business leaders, rolled out in January 2027; below-band pay addressed through the July appraisal\nHandbook | Review and legal clearance, then release to employees\nNew joiners | Talent Velocity Program: day-one readiness, 30 / 60 / 90-day follow-ups and buddy support\nHiring process | Hiring SOP from demand forecast to hire; one job ID per open position in the ATS\nSystems | HRMS access tiers, employee login for goals in PMS, ticketing tool use as a KRA for HRBP and admin\nData quality | Full check of employee location and reporting-manager data in HCM\nRecognition | Rewards and recognition and long-service awards; nominations turned into presentations automatically', rec: 'Personal | 10 Sep · HR Excellence – HR Leadership Award, World HRD Congress (Asia Pacific HRM Congress, Bengaluru)\nPersonal | Nov · People\'s Champion of the Year 2026 (International Men\'s Day event)\nPersonal | Dec · HR Leader of the Year 2026, Vanakkam HRD (19 Dec event)\nAdamsbridge | National Award for Excellence in CSR & Sustainability, for the SAKHI Women\'s Empowerment Programme\nAdamsbridge | Outstanding Workplaces certification, Large Organization category (Oct 2026 – Oct 2027); HR led the people-practice evidence and employee feedback\nAdamsbridge | Shortlisted for India\'s Most Trusted Employers for Women 2026–27\nAdamsbridge | Organisational nomination for the BW People GCC Talent World Awards 2026\nOutside Adamsbridge | Article "The small things employees remember" in HRKatha; LinkedIn newsletter Between the Seen and Unsaid; moderated at Thiagarajar School of Management and the TN Annual HR Summit 2026' };
+function impKey(k) { return 'abg_imp_' + k + '_v4'; }
+function impLines(k) { const t = document.getElementById('rep-imp-' + k); return (t ? t.value : IMP_DEF[k] || '').split('\n').map(x => x.trim()).filter(Boolean)
+  .map(l => { l = l.replace(/[\s·|]+$/, ''); return (l.includes('|') ? l.split(/\s*\|\s*/) : l.split(/\s+·\s+/)).map(x => x.trim()); }); }
+function impSave(el) { try { localStorage.setItem(impKey(el.dataset.box), el.value); } catch (e) {} clearTimeout(impSave.t); impSave.t = setTimeout(() => repRenderImpact(), 400); }
+function impResetAll() { Object.keys(IMP_DEF).forEach(k => { try { localStorage.removeItem(impKey(k)); } catch (e) {} const t = document.getElementById('rep-imp-' + k); if (t) t.value = IMP_DEF[k]; }); repRenderImpact(); }
+function impInitBoxes() { Object.keys(IMP_DEF).forEach(k => { const t = document.getElementById('rep-imp-' + k); if (!t || t.dataset.ready) return; t.dataset.ready = '1'; let v = null; try { v = localStorage.getItem(impKey(k)); } catch (e) {} t.value = v !== null ? v : IMP_DEF[k]; }); }
 function repRenderImpact() {
+  impInitBoxes();
   const host = document.getElementById('rep-imp-preview'); if (!host) return;
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -6649,40 +6665,19 @@ function repRenderImpact() {
     const good = goodUp ? d > 0 : d < 0, col = good ? '#107C10' : '#D13438';
     const txt = unit === 'pp' ? (d > 0 ? '+' : '') + (d * 100).toFixed(1) + ' pts' : (d > 0 ? '+' : '') + f1(d) + (b ? ' (' + (d > 0 ? '+' : '') + Math.round(d / b * 100) + '%)' : '');
     return `<strong style="color:${col}">${txt}</strong>`; };
-  const kp = repKpis([
-    ['Voluntary attrition, annualised', pc(A.ann), 'was ' + pc(B.ann) + ' in ' + B.label],
-    ['Hires per month', f1(pm(A.hires, A)), 'was ' + f1(pm(B.hires, B))],
-    ['Voluntary exits per month', f1(pm(A.vol, A)), 'was ' + f1(pm(B.vol, B))],
-    ['Left within 90 days, per month', f1(pm(A.early, A)), 'was ' + f1(pm(B.early, B))]]);
-  const T = [
-    ['Headcount at start of period', B.opening, A.opening, ''],
-    ['Headcount at end of period', B.closing, A.closing, ''],
-    ['Net headcount change per month', f1(pm(B.closing - B.opening, B)), f1(pm(A.closing - A.opening, A)), chg(pm(B.closing - B.opening, B), pm(A.closing - A.opening, A), true)],
-    ['Hires per month', f1(pm(B.hires, B)), f1(pm(A.hires, A)), chg(pm(B.hires, B), pm(A.hires, A), true)],
-    ['Voluntary exits per month', f1(pm(B.vol, B)), f1(pm(A.vol, A)), chg(pm(B.vol, B), pm(A.vol, A), false)],
-    ['Involuntary exits per month', f1(pm(B.invol, B)), f1(pm(A.invol, A)), chg(pm(B.invol, B), pm(A.invol, A), false)],
-    ['Voluntary attrition, annualised', pc(B.ann), pc(A.ann), chg(B.ann, A.ann, false, 'pp')],
-    ['Left within 90 days of joining, per month', f1(pm(B.early, B)), f1(pm(A.early, A)), chg(pm(B.early, B), pm(A.early, A), false)],
-    ['Resignations received per month', f1(pm(B.resig, B)), f1(pm(A.resig, A)), chg(pm(B.resig, B), pm(A.resig, A), false)],
-    ['Intern joins per month', f1(pm(B.ij, B)), f1(pm(A.ij, A)), ''],
-    ['Intern exits per month', f1(pm(B.ix, B)), f1(pm(A.ix, A)), '']];
-  const cmp = repSec('Side by side') + repTable(['', B.label + ' (' + B.months + ' months)', A.label + ' (' + A.months + ' months' + partial + ')', 'Change'], T.map(r => ['<strong>' + r[0] + '</strong>', r[1], r[2], r[3]]), ['40%', '20%', '22%', '18%']);
-  // month by month with a marker row at the split
-  const mrows = []; rows.forEach(r => { if (r.mi === S) mrows.push(['<strong style="color:#E69F50">HR team from ' + MON[S] + ' ' + Y + '</strong>', '', '', '', '', '', '']);
-    mrows.push([(r.mi >= S ? '<strong>' : '') + r.month + (r.mi >= S ? '</strong>' : '') + (wt(r) < 1 ? ' (to date)' : ''), r.ohc, '+' + r.joins, r.vol || '-', r.invol || '-', r.chc, (r.vol_monthly_pct || 0).toFixed(2) + '%']); });
-  const monthly = repSec('Month by month') + repTable(['Month', 'Opening', 'Hires', 'Voluntary exits', 'Involuntary exits', 'Closing', 'Monthly voluntary attrition'], mrows);
   // exit reasons, share of voluntary exits in each period
   const reasons = (P) => { try { return computeTopExitReasons(P.exitsList.filter(vol), P.w[0], P.w[1], 6).reasons; } catch (e) { return []; } };
   const rb = reasons(B), ra = reasons(A), all = [...new Set(ra.map(x => x.reason).concat(rb.map(x => x.reason)))].slice(0, 7);
   const shr = (list, P, r) => { const x = list.find(z => z.reason === r); return x && P.vol ? Math.round(x.count / P.vol * 100) + '% (' + x.count + ')' : '-'; };
   const why = all.length ? repSec('Reasons for leaving (voluntary), share of exits') + repTable(['Reason', B.label, A.label], all.map(r => [esc(r), shr(rb, B, r), shr(ra, A, r)]), ['50%', '25%', '25%']) : '';
   // departments: annualised voluntary attrition before and after, worst "after" first
-  let deptHTML = '';
+  let deptHTML = '', deptRows = [];
   if (!dept) {
     const depts = [...new Set(pop.map(e => e.dept).filter(Boolean))];
     const dr = depts.map(d => { const dp = pop.filter(e => e.dept === d), sr = computeAttritionSeries(dp).filter(r => r.year === Y).map(r => ({ ...r, mi: MON.indexOf(r.month.split(' ')[0]) }));
       const calc = (a, b) => { const R = sr.filter(r => r.mi >= a && r.mi <= b); if (!R.length) return null; const m = R.reduce((x, r) => x + wt(r), 0), hc = R.reduce((x, r) => x + r.avg_hc, 0) / R.length; return hc ? { ann: R.reduce((x, r) => x + r.vol, 0) / hc / m * 12, hc } : null; };
       return { d, b: calc(0, S - 1), a: calc(S, lastM) }; }).filter(x => x.a && x.b && x.a.hc >= 10).sort((x, y) => y.a.ann - x.a.ann);
+    deptRows = dr;
     deptHTML = repSec('By department, voluntary attrition annualised (departments with 10+ people)') + repTable(['Department', 'People (avg, after)', B.label, A.label, 'Change'], dr.map(x => [esc(x.d), Math.round(x.a.hc), pc(x.b.ann), pc(x.a.ann), chg(x.b.ann, x.a.ann, false, 'pp')]));
   }
   // what has been in place since the HR team: facts that only exist from that month
@@ -6692,21 +6687,123 @@ function repRenderImpact() {
     const tj = (TA_CANDIDATES || []).filter(c => /^joined$/i.test(c.candidateStatus || '') && c.doj && c.doj >= st).length;
     const issued = (TA_CANDIDATES || []).filter(c => c.loiIssuedDate && c.loiIssuedDate >= st);
     const accd = issued.filter(c => /^(joined|loi accept|document pending)$/i.test(c.candidateStatus || '')).length;
-    if (TA_CANDIDATES && TA_CANDIDATES.length) since.push(['Joined (recruitment tracker, date of joining from ' + MON[S] + ')', tj], ['Offers issued (LOI Issued Date)', issued.length + (issued.length ? ' · ' + Math.round(accd / issued.length * 100) + '% accepted or joined' : '')], ['Open positions today', (TA_OPEN_REQS || []).reduce((x, r) => x + r.openPosition, 0)]);
+    if (TA_CANDIDATES && TA_CANDIDATES.length) since.push(['Recruitment on one tracker', issued.length + ' offers issued, ' + (issued.length ? Math.round(accd / issued.length * 100) : 0) + '% accepted or joined; ' + tj + ' joined']);
     const act = ALL_EMPLOYEES.filter(e => isCurrentlyActiveStatus(e.status) && inScope(e)), wh = act.filter(e => spocNames(e.hrbp).length).length, nh = Object.keys(spocPeople('hrbp')).length;
-    if (nh) since.push(['Employees with an HRBP named', Math.round(wh / act.length * 100) + '% (' + wh + ' of ' + act.length + ')'], ['HRBPs', nh + ' · about ' + Math.round(act.length / nh) + ' employees each']);
-    const ecd = Object.keys(spocPeople('ecd')).length; if (ecd) since.push(['HR ECDs named in the employee report', ecd]);
+    if (nh) since.push(['HRBP for every team', nh + ' HRBPs; ' + Math.round(wh / act.length * 100) + '% of employees have a named HRBP (about ' + Math.round(act.length / nh) + ' each)']);
+    const ecd = Object.keys(spocPeople('ecd')).length; if (ecd) since.push(['Employee care (HR ECD)', ecd + ' HR ECDs named against employees']);
   } catch (e) { console.warn(e); }
-  const sinceHTML = since.length ? repSec('In place since ' + MON[S] + ' ' + Y + ' (no earlier figures to compare)') + repTable(['Measure', 'Figure'], since.map(r => ['<strong>' + r[0] + '</strong>', r[1]]), ['60%', '40%']) : '';
+  const sinceHTML_unused = since.length ? repSec('In place since ' + MON[S] + ' ' + Y + ' (no earlier figures to compare)') + repTable(['Measure', 'Figure'], since.map(r => ['<strong>' + r[0] + '</strong>', r[1]]), ['60%', '40%']) : '';
   const note = '<div style="font-size:.68rem;color:#666;line-height:1.5;margin-top:6px">Counts per month = total in the period ÷ months in it; ' + (partial ? MON[lastM] + ' counts as ' + Math.round(wt(rows[rows.length - 1]) * 100) + '% of a month. ' : '') + 'Annualised voluntary attrition = voluntary exits ÷ average headcount, scaled to 12 months. Green = moved the right way, red = moved the wrong way. The table shows what changed between the two periods; it does not by itself show the cause. Interns are not part of headcount or attrition.</div>';
-  host.innerHTML = '<div style="background:#fff;padding:18px 20px;border:1px solid #E9EBEA;border-radius:8px;max-width:760px;margin:0 auto">' + repHeader(title, scope + ' · ' + B.label + ' vs ' + A.label) + kp + cmp + monthly + why + deptHTML + sinceHTML + note + '<div style="font-size:.66rem;color:#aaa;margin-top:16px;border-top:1px solid #E9EBEA;padding-top:8px">Adamsbridge HR Leadership Dashboard - confidential, for internal leadership use only. Counted from the Employee report and the Recruitment Team Master Tracker.</div></div>';
+  // ── the story ──
+  const T = [
+    ['Headcount at start / end', B.opening + ' → ' + B.closing, A.opening + ' → ' + A.closing, ''],
+    ['Hires per month', f1(pm(B.hires, B)), f1(pm(A.hires, A)), chg(pm(B.hires, B), pm(A.hires, A), true)],
+    ['Voluntary exits per month', f1(pm(B.vol, B)), f1(pm(A.vol, A)), chg(pm(B.vol, B), pm(A.vol, A), false)],
+    ['Involuntary exits per month', f1(pm(B.invol, B)), f1(pm(A.invol, A)), chg(pm(B.invol, B), pm(A.invol, A), false)],
+    ['Voluntary attrition, annualised', pc(B.ann), pc(A.ann), chg(B.ann, A.ann, false, 'pp')],
+    ['Left within 90 days of joining, per month', f1(pm(B.early, B)), f1(pm(A.early, A)), chg(pm(B.early, B), pm(A.early, A), false)],
+    ['Resignations received per month', f1(pm(B.resig, B)), f1(pm(A.resig, A)), chg(pm(B.resig, B), pm(A.resig, A), false)],
+    ['Interns joined / left per month', f1(pm(B.ij, B)) + ' / ' + f1(pm(B.ix, B)), f1(pm(A.ij, A)) + ' / ' + f1(pm(A.ix, A)), '']];
+  const cmp = repSec('The numbers, side by side') + repTable(['', B.label + ' (' + B.months + ' months)', A.label + ' (' + A.months + ' months' + partial + ')', 'Change'], T.map(r => ['<strong>' + r[0] + '</strong>', r[1], r[2], r[3]]), ['38%', '20%', '24%', '18%']);
+  const hcNow = A.closing, annD = A.ann !== null && B.ann !== null ? B.ann - A.ann : null, ppl = annD !== null ? Math.round(Math.abs(annD) * hcNow) : 0;
+  const ePM = pm(B.early, B) - pm(A.early, A), rPM = pm(B.resig, B) - pm(A.resig, A), vPM = pm(B.vol, B) - pm(A.vol, A);
+  // headline: the clearest moves, in plain words
+  const parts = [];
+  if (annD !== null && Math.abs(annD) >= 0.005) parts.push(`voluntary attrition is ${annD > 0 ? 'down' : 'up'} from ${pc(B.ann)} to ${pc(A.ann)}`);
+  if (Math.abs(ePM) >= 0.5) parts.push(`${ePM > 0 ? 'fewer' : 'more'} new joiners leave in their first 90 days (${f1(pm(B.early, B))} → ${f1(pm(A.early, A))} a month)`);
+  if (Math.abs(rPM) >= 1) parts.push(`resignations coming in are ${rPM > 0 ? 'down' : 'up'} ${Math.abs(Math.round(rPM / pm(B.resig, B) * 100))}%`);
+  const headline = parts.length ? 'Since ' + MON[S] + ', ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : 'Between the two periods the main measures moved by less than a point.';
+  // chart: monthly voluntary attrition, Jan to now, with the HR start marked
+  const chart = (() => {
+    const pts = rows.map(r => ({ m: r.mi, v: (r.vol_monthly_pct || 0) / (wt(r) || 1), part: wt(r) < 1 })).filter(p => !(p.part && wt(rows[rows.length - 1]) < 0.5));
+    if (pts.length < 2) return '';
+    const W = 700, H = 170, L = 40, R = 12, Tp = 18, Bt = 28, max = Math.max(...pts.map(p => p.v), 0.5) * 1.15;
+    const x = m => L + (m - pts[0].m) / Math.max(1, pts[pts.length - 1].m - pts[0].m) * (W - L - R), y = v => Tp + (1 - v / max) * (H - Tp - Bt);
+    const sx = x(S - 0.5), avg = (a, b) => { const q = pts.filter(p => p.m >= a && p.m <= b); return q.length ? q.reduce((t, p) => t + p.v, 0) / q.length : null; };
+    const ab = avg(0, S - 1), aa = avg(S, 11);
+    let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:inherit">`;
+    g += `<rect x="${sx}" y="${Tp - 6}" width="${W - R - sx}" height="${H - Tp - Bt + 6}" fill="#E69F50" opacity=".08"/>`;
+    [0, max / 2, max].forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E9EBEA"/><text x="${L - 6}" y="${y(v) + 3}" font-size="9" fill="#888" text-anchor="end">${v.toFixed(1)}%</text>`; });
+    if (ab !== null) g += `<line x1="${x(pts[0].m)}" x2="${sx}" y1="${y(ab)}" y2="${y(ab)}" stroke="#0D3133" stroke-dasharray="4 3" opacity=".45"/><text x="${x(pts[0].m) + 4}" y="${y(ab) + 12}" font-size="9" fill="#555">average ${ab.toFixed(2)}% a month</text>`;
+    if (aa !== null) g += `<line x1="${sx}" x2="${x(pts[pts.length - 1].m)}" y1="${y(aa)}" y2="${y(aa)}" stroke="#E69F50" stroke-dasharray="4 3"/><text x="${W - R - 4}" y="${y(aa) - 5}" font-size="9" fill="#B5762A" text-anchor="end">average ${aa.toFixed(2)}% a month</text>`;
+    g += `<line x1="${sx}" x2="${sx}" y1="${Tp - 6}" y2="${H - Bt}" stroke="#E69F50" stroke-width="1.5"/><text x="${sx + 5}" y="${Tp + 2}" font-size="10" font-weight="700" fill="#B5762A">HR team from ${MON[S]}</text>`;
+    g += `<polyline fill="none" stroke="#0D3133" stroke-width="2.2" points="${pts.map(p => x(p.m) + ',' + y(p.v)).join(' ')}"/>`;
+    pts.forEach(p => { g += `<circle cx="${x(p.m)}" cy="${y(p.v)}" r="3.2" fill="${p.m >= S ? '#E69F50' : '#0D3133'}"/><text x="${x(p.m)}" y="${H - Bt + 14}" font-size="9" fill="#555" text-anchor="middle">${MON[p.m]}</text>`; });
+    return g + '</svg>';
+  })();
+  const box = (h, body, col) => `<div style="border:1px solid #E9EBEA;border-top:4px solid ${col};border-radius:6px;padding:10px 12px;background:#fff"><div style="font-size:.72rem;font-weight:800;letter-spacing:.04em;color:${col};text-transform:uppercase;margin-bottom:6px">${h}</div>${body}</div>`;
+  const li = a => '<ul style="margin:0;padding-left:16px;font-size:.78rem;line-height:1.5;color:#222">' + a.filter(Boolean).map(t => `<li>${t}</li>`).join('') + '</ul>';
+  // where we were
+  const topB = rb.slice(0, 2).map(x => esc(x.reason.toLowerCase()) + ' (' + Math.round(x.count / (B.vol || 1) * 100) + '%)');
+  const hot = (deptRows || []).filter(x => x.b && x.b.ann >= 0.2).sort((p, q) => q.b.ann - p.b.ann).slice(0, 2).map(x => esc(x.d) + ' ' + pc(x.b.ann));
+  const were = li([`Voluntary attrition at <strong>${pc(B.ann)}</strong> a year, about <strong>${f1(pm(B.vol, B))}</strong> people resigning every month`,
+    `<strong>${f1(pm(B.early, B))}</strong> people a month leaving within 90 days of joining`,
+    `<strong>${f1(pm(B.resig, B))}</strong> resignations coming in every month`,
+    topB.length ? 'Main reasons: ' + topB.join(', ') : '', hot.length ? 'Highest attrition: ' + hot.join(', ') : '']);
+  // what HR put in place: figures from the data, then the lines added by hand
+  const tok = { hrbp: (since.find(r => /^HRBP/.test(r[0])) || [, ''])[1], ecd: (since.find(r => /^Employee care/.test(r[0])) || [, ''])[1], ta: (since.find(r => /^Recruitment/.test(r[0])) || [, ''])[1] };
+  const chip = st => { const k = st.toLowerCase(), c = /done/.test(k) ? ['#107C10', '#E7F4E7'] : /in place|running/.test(k) ? ['#0D3133', '#E3ECEC'] : ['#B5762A', '#FCF0E2']; return `<span style="display:inline-block;padding:1px 7px;border-radius:9px;font-size:.68rem;font-weight:800;color:${c[0]};background:${c[1]};white-space:nowrap">${esc(st)}</span>`; };
+  const items = impLines('did').map(p => { return { area: p[0] || '', what: p[1] || p[0] || '', st: p[2] || '', res: (p.slice(3).join(' · ') || '').replace(/\{(hrbp|ecd|ta)\}/g, (m, k) => tok[k] || '') }; }).filter(x => x.what);
+  const cnt = k => items.filter(x => new RegExp(k, 'i').test(x.st)).length;
+  let lastArea = null;
+  const putTable = items.length ? `<div style="border:1px solid #E9EBEA;border-top:4px solid #E69F50;border-radius:6px;padding:10px 12px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px"><div style="font-size:.72rem;font-weight:800;letter-spacing:.04em;color:#E69F50;text-transform:uppercase">2 · What HR set up since ${MON[S]}</div><div style="font-size:.74rem;color:#555">${cnt('done')} done · ${cnt('in place|running')} running · ${cnt('under way|in progress')} in progress</div></div>` +
+    `<table style="width:100%;border-collapse:collapse;font-size:.76rem">` + items.map(x => { const head = x.area !== lastArea ? `<tr><td colspan="3" style="padding:7px 0 3px;font-weight:800;color:#0D3133;border-bottom:1px solid #E9EBEA">${esc(x.area)}</td></tr>` : ''; lastArea = x.area;
+      return head + `<tr><td style="padding:4px 8px 4px 0;vertical-align:top;color:#222;width:56%">${esc(x.what)}</td><td style="padding:4px 8px;vertical-align:top;width:12%">${x.st ? chip(x.st) : ''}</td><td style="padding:4px 0;vertical-align:top;color:#444">${esc(x.res)}</td></tr>`; }).join('') + `</table></div>` : '';
+  // what changed
+  const won = [];
+  if (annD !== null && annD > 0.002) won.push(`Voluntary attrition <strong>${pc(B.ann)} → ${pc(A.ann)}</strong>: at today's headcount, about <strong>${ppl}</strong> fewer people leaving a year`);
+  if (vPM > 0.5) won.push(`About <strong>${f1(vPM)}</strong> fewer people leaving voluntarily each month`);
+  if (ePM > 0.3) won.push(`Early exits <strong>${f1(pm(B.early, B))} → ${f1(pm(A.early, A))}</strong> a month: new joiners are staying past 90 days`);
+  if (rPM > 1) won.push(`Resignations received <strong>${f1(pm(B.resig, B))} → ${f1(pm(A.resig, A))}</strong> a month`);
+  const bestD = (deptRows || []).filter(x => x.b.ann - x.a.ann > 0.02 && x.a.hc >= 50).sort((p, q) => (q.b.ann - q.a.ann) * q.a.hc - (p.b.ann - p.a.ann) * p.a.hc)[0];
+  if (bestD) won.push(`${esc(bestD.d)} (${Math.round(bestD.a.hc)} people): <strong>${pc(bestD.b.ann)} → ${pc(bestD.a.ann)}</strong>`);
+  const lastFull = rows.filter(r => wt(r) === 1 && r.mi >= S).slice(-1)[0];
+  if (lastFull && lastFull.vol_monthly_pct < (ab_ => ab_)(Math.min(...rows.filter(r => r.mi < S).map(r => r.vol_monthly_pct)))) won.push(`${lastFull.month}: <strong>${lastFull.vol_monthly_pct.toFixed(2)}%</strong>, the lowest month of the year`);
+  // still to move: measures that rose or did not fall, and departments that rose
+  const still = [];
+  if (annD !== null && annD <= 0.002) still.push(`Voluntary attrition ${pc(B.ann)} → ${pc(A.ann)}`);
+  if (pm(A.invol, A) - pm(B.invol, B) > 0.3) still.push(`Involuntary exits ${f1(pm(B.invol, B))} → ${f1(pm(A.invol, A))} a month`);
+  if (ePM < -0.3) still.push(`Early exits ${f1(pm(B.early, B))} → ${f1(pm(A.early, A))} a month`);
+  (deptRows || []).filter(x => x.a.ann >= x.b.ann - 0.005 && x.a.hc >= 50 && x.a.ann > 0).slice(0, 3).forEach(x => still.push(`${esc(x.d)} (${Math.round(x.a.hc)} people): ${pc(x.b.ann)} → ${pc(x.a.ann)}`));
+  if (pm(A.hires, A) < pm(B.hires, B) * 0.8) still.push(`Hiring ${f1(pm(B.hires, B))} → ${f1(pm(A.hires, A))} a month, so headcount grew ${f1(pm(A.closing - A.opening, A))} a month against ${f1(pm(B.closing - B.opening, B))} before`);
+  const topA = ra.slice(0, 2).map(x => esc(x.reason.toLowerCase()) + ' (' + Math.round(x.count / (A.vol || 1) * 100) + '%)');
+  if (topA.length) still.push('Main reasons for leaving now: ' + topA.join(', '));
+  const story = `<div style="background:#0D3133;color:#fff;border-radius:8px;padding:14px 16px;margin-bottom:12px"><div style="font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#E69F50;font-weight:800">${B.label} vs ${A.label}</div><div style="font-size:1.12rem;font-weight:800;line-height:1.35;margin-top:4px">${headline}</div></div>` +
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">` + box('1 · Where we were, ' + B.label, were, '#73847B') + box('2 · What changed', li(won.length ? won : ['No measure moved by more than a small amount yet.']), '#107C10') + `</div>` +
+    `<div style="border:1px solid #E9EBEA;border-radius:6px;padding:10px 12px;margin-bottom:12px"><div style="font-size:.8rem;font-weight:800;color:#0D3133;margin-bottom:4px">Monthly voluntary attrition, ${Y}</div>${chart}</div>` + putTable +
+    (still.length ? box('4 · Not moved yet', li(still), '#D13438') : '');
+  // ── five-month report layout ──
+  const srcChip = live => `<span style="display:inline-block;padding:1px 7px;border-radius:9px;font-size:.66rem;font-weight:800;white-space:nowrap;${live ? 'color:#0D3133;background:#E3ECEC' : 'color:#6B5A2E;background:#F4EEDF'}">${live ? 'Live' : 'Team reported'}</span>`;
+  const actNow = ALL_EMPLOYEES.filter(e => isCurrentlyActiveStatus(e.status) && inScope(e)), withH = actNow.filter(e => spocNames(e.hrbp).length).length, nH = Object.keys(spocPeople('hrbp')).length;
+  const resRows = [
+    ['Voluntary attrition, annualised', pc(B.ann), pc(A.ann), chg(B.ann, A.ann, false, 'pp'), true],
+    ['People leaving within 90 days of joining, a month', f1(pm(B.early, B)), f1(pm(A.early, A)), chg(pm(B.early, B), pm(A.early, A), false), true],
+    ['Resignations received, a month', f1(pm(B.resig, B)), f1(pm(A.resig, A)), chg(pm(B.resig, B), pm(A.resig, A), false), true],
+    ['Hires, a month', f1(pm(B.hires, B)), f1(pm(A.hires, A)), chg(pm(B.hires, B), pm(A.hires, A), true), true]];
+  if (nH) resRows.push(['Employees with a named HRBP', 'not in place', Math.round(withH / Math.max(1, actNow.length) * 100) + '%, ' + nH + ' HRBPs (about ' + Math.round(actNow.length / nH) + ' employees each)', '', true]);
+  if (tok.ta) resRows.push(['Offers through the recruitment tracker', '', tok.ta, '', true]);
+  impLines('res').forEach(p => { if (p[0]) resRows.push([esc(p[0]), esc(p[1] || ''), esc(p.slice(2).join(' · ')), '', false]); });
+  const resTable = `<table style="width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:8px"><thead><tr style="background:#0D3133;color:#fff"><th style="text-align:left;padding:6px 8px">Measure</th><th style="text-align:left;padding:6px 8px">${B.label}</th><th style="text-align:left;padding:6px 8px">Since ${MON[S]} ${Y}</th><th style="text-align:left;padding:6px 8px">Change</th><th style="text-align:left;padding:6px 8px">Source</th></tr></thead><tbody>` +
+    resRows.map((r, i) => `<tr style="background:${i % 2 ? '#F7F8F8' : '#fff'}"><td style="padding:5px 8px;font-weight:700">${r[0]}</td><td style="padding:5px 8px">${r[1]}</td><td style="padding:5px 8px">${r[2]}</td><td style="padding:5px 8px">${r[3]}</td><td style="padding:5px 8px">${srcChip(r[4])}</td></tr>`).join('') + '</tbody></table>';
+  const also = impLines('also').filter(p => p[0]).map(p => p.length > 1 ? `<strong>${esc(p[0])}:</strong> ${esc(p.slice(1).join(' · '))}` : esc(p[0]));
+  const sec = (n, h, col, body, right) => `<div style="border:1px solid #E9EBEA;border-top:4px solid ${col};border-radius:6px;padding:10px 12px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px"><div style="font-size:.72rem;font-weight:800;letter-spacing:.04em;color:${col};text-transform:uppercase">${n} · ${h}</div>${right ? `<div style="font-size:.72rem;color:#555">${right}</div>` : ''}</div>${body}</div>`;
+  const results = sec(1, 'Results', '#107C10', `<div style="font-size:.8rem;color:#222;margin-bottom:8px">${won.length ? won[0].replace(/<[^>]+>/g, '') + '.' : ''}</div>` + resTable + (also.length ? '<div style="font-size:.74rem;font-weight:800;color:#0D3133;margin:6px 0 2px">Also delivered</div>' + li(also) : ''), '');
+  const nextL = impLines('next').filter(p => p[0]).map(p => p.length > 1 ? `<strong>${esc(p[0])}:</strong> ${esc(p.slice(1).join(' · '))}` : esc(p[0]));
+  const nextBody = (nextL.length ? li(nextL) : '') + (still.length ? '<div style="font-size:.74rem;font-weight:800;color:#D13438;margin:8px 0 2px">Not moved yet (from the data)</div>' + li(still) : '');
+  const nextSec = nextBody ? sec(3, 'In progress and next 90 days', '#E69F50', nextBody, '') : '';
+  const recG = {}; impLines('rec').filter(p => p[0]).forEach(p => { const g = p.length > 1 ? p[0] : 'Recognition'; (recG[g] = recG[g] || []).push(esc(p.length > 1 ? p.slice(1).join(' · ') : p[0])); });
+  const recSec = Object.keys(recG).length ? sec(4, 'Recognition', '#0D3133', Object.entries(recG).map(([g, l]) => `<div style="font-size:.74rem;font-weight:800;color:#0D3133;margin:4px 0 2px">${esc(g)}</div>` + li(l)).join(''), '') : '';
+  const lead = `<div style="background:#0D3133;color:#fff;border-radius:8px;padding:14px 16px;margin-bottom:12px"><div style="font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#E69F50;font-weight:800">HR since ${MON[S]} ${Y} · ${A.label}</div><div style="font-size:1.12rem;font-weight:800;line-height:1.35;margin-top:4px">${headline}</div></div>`;
+  const chartBox = chart ? `<div style="border:1px solid #E9EBEA;border-radius:6px;padding:10px 12px;margin-bottom:12px"><div style="font-size:.8rem;font-weight:800;color:#0D3133;margin-bottom:4px">Monthly voluntary attrition, ${Y}</div>${chart}</div>` : '';
+  const detail = '<div style="font-size:.95rem;font-weight:800;color:#0D3133;margin:16px 0 4px;border-top:2px solid #E9EBEA;padding-top:10px">Detail: ' + B.label + ' vs ' + A.label + '</div>' + cmp + why + deptHTML;
+  host.innerHTML = '<div style="background:#fff;padding:18px 20px;border:1px solid #E9EBEA;border-radius:8px;max-width:820px;margin:0 auto">' + repHeader('HR: ' + MON[S] + '–' + MON[lastM] + ' ' + Y, scope) + lead + results + chartBox + putTable.replace('border-top:4px solid #E69F50', 'border-top:4px solid #73847B').replace('color:#E69F50;text-transform:uppercase', 'color:#73847B;text-transform:uppercase') + nextSec + recSec + detail + note + '<div style="font-size:.66rem;color:#aaa;margin-top:16px;border-top:1px solid #E9EBEA;padding-top:8px">Adamsbridge HR Leadership Dashboard - confidential, for internal leadership use only. Live figures come from the Employee report and the Recruitment Team Master Tracker; team-reported figures come from the HR team\'s monthly reviews.</div></div>';
 }
 function repDownload(previewId, key, statusId) {
   const statusEl = document.getElementById(statusId); if (statusEl) statusEl.textContent = 'Generating PDF…';
   const source = document.querySelector('#' + previewId + ' > div');
   if (!source || !window.jspdf || !window.html2canvas) { if (statusEl) statusEl.textContent = 'PDF library not loaded. Check your connection and try again.'; return; }
   const deptEl = document.getElementById('rep-' + key + '-dept');
-  const nm = { lead: 'Leadership_OnePager', attr: 'Attrition_Report', dm: 'Attrition_by_Department_and_Manager', mt: 'Manager_Attrition_Table', esat: 'Survey_Culture_Report', hre: 'HRBP_ECD_Report', imp: 'Before_After_Report' }[key] || 'Report';
+  const nm = { lead: 'Leadership_OnePager', attr: 'Attrition_Report', dm: 'Attrition_by_Department_and_Manager', mt: 'Manager_Attrition_Table', esat: 'Survey_Culture_Report', hre: 'HRBP_ECD_Report', imp: 'HR_Five_Month_Report' }[key] || 'Report';
   const CW = +(source.dataset.w || 720);
   const scope = (key === 'hre' ? (HRE_FILE || 'Overall') : ((deptEl && deptEl.value) || BU_FILTER || 'Overall')).replace(/\s+/g, '_');
   requestAnimationFrame(() => { requestAnimationFrame(() => {
